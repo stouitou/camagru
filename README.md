@@ -6,3 +6,5 @@
 - FastAPI
 - Docker Compose
 - Architecture Route → Service → Repository
+- PostgreSQL
+- SQL brut (pas d'ORM)
