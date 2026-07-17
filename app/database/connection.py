@@ -1,6 +1,6 @@
 from contextlib import contextmanager
-import psycopg
 from typing import Generator
+import psycopg
 import app.config as config
 
 @contextmanager
