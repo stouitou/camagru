@@ -1,12 +1,13 @@
 import psycopg
+from datetime import datetime
 
 
 def insert_user(
         connection: psycopg.Connection,
-        user_username: str,
-        user_email: str,
-        user_password_hash: str
-    ) -> int | None:
+        username: str,
+        email: str,
+        password_hash: str
+    ) -> dict[str, int | str | datetime] | None:
 
     with connection.cursor() as cursor:
         cursor.execute("""
@@ -20,16 +21,19 @@ def insert_user(
                 %s,
                 %s
             )
-            RETURNING id
+            RETURNING
+                id,
+                username,
+                created_at
         ;""",
         (
-            user_username,
-            user_email,
-            user_password_hash
+            username,
+            email,
+            password_hash
         ))
-        answer: tuple[int] | None = cursor.fetchone()
+        answer: tuple[int, str, datetime] | None = cursor.fetchone()
 
     if answer is None:
         return None
 
-    return answer[0]
+    return { "id": answer[0], "username": answer[1], "created_at": answer[2] }

@@ -1,18 +1,13 @@
 from fastapi import APIRouter
-from pydantic import BaseModel
+from app.schemas.users import UserCreate, UserResponse
 from app.services.users import create_user
 
 
 router = APIRouter(prefix="/users")
 
-class   User(BaseModel):
-    username: str = "Sarah"
-    email: str = "sarah@gmail.com"
-    password_hash: str = "fake_password_hash"
-
 @router.post("/")
-def submit_user(user: User) -> dict:
+def submit_user(user: UserCreate) -> UserResponse | None:
 
-    user_id = create_user(user.username, user.email, user.password_hash)
+    new_user = create_user(user)
 
-    return {"message": f"User created with id {user_id}"}
+    return new_user
