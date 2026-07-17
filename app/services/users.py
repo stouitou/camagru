@@ -1,10 +1,26 @@
 import psycopg
 from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.repositories.users import insert_user
+from app.repositories.users import get_user, insert_user
 from app.utils.security import hash_password
 from app.schemas.users import UserCreate, UserResponse
 
+
+def find_user(
+        user_id: int
+    ) -> UserResponse:
+
+    with get_connection() as connection:
+        user = get_user(connection, user_id)
+
+    if user is None:
+        raise HTTPException(status_code=404, detail="User does not exist.")
+
+    return UserResponse(
+        id=user["id"],
+        username=user["username"],
+        created_at=user["created_at"]
+    )
 
 def create_user(
         user: UserCreate
