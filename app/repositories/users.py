@@ -24,7 +24,11 @@ def get_user(
     if answer is None:
         return None
 
-    return { "id": answer[0], "username": answer[1], "created_at": answer[2] }
+    return {
+        "id": answer[0],
+        "username": answer[1],
+        "created_at": answer[2]
+    }
 
 def insert_user(
         connection: psycopg.Connection,
@@ -60,4 +64,8 @@ def insert_user(
     if answer is None:
         return None
 
-    return { "id": answer[0], "username": answer[1], "created_at": answer[2] }
+    return {
+        "id": answer[0],
+        "username": answer[1],
+        "created_at": answer[2]
+    }
