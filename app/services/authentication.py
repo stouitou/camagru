@@ -1,15 +1,10 @@
-from fastapi import Depends, HTTPException
-from fastapi.security import OAuth2PasswordBearer
-from typing import Annotated
+from fastapi import HTTPException
 from app.database.connection import get_connection
 from app.repositories.authentication import get_login_information
-from app.services.users import find_user
-from app.utils.security import verify_password, create_access_token, decode_access_token
+from app.utils.security import verify_password, create_access_token
 from app.schemas.authentication import UserLogin, UserAuthentication
 from app.schemas.users import UserResponse
 
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 def log_user(
         user: UserLogin
@@ -40,16 +35,3 @@ def log_user(
             created_at=login_information["created_at"]
         )
     )
-
-def get_current_user(
-        token: Annotated[str, Depends(oauth2_scheme)]
-    ) -> UserResponse:
-
-    user_id: int = decode_access_token(token)
-    if user_id is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Could not validate credentials."
-        )
-
-    return find_user(user_id)

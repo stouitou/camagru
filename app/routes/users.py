@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from app.schemas.users import UserCreate, UserResponse, PublicUserResponse
 from app.services.users import find_user, create_user
-from app.services.authentication import get_current_user
+from app.dependencies.authentication import get_current_user
 
 
 router = APIRouter(prefix="/users")
