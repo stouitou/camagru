@@ -21,13 +21,13 @@ def log_user(
     if login_information is None:
         raise HTTPException(
             status_code=401,
-            detail="Authentication failed"
+            detail="Authentication failed."
         )
 
     if not verify_password(user.password, str(login_information["password_hash"])):
         raise HTTPException(
             status_code=401,
-            detail="Authentication failed"
+            detail="Authentication failed."
         )
 
     token = create_access_token({ "sub": str(login_information["id"]) })
@@ -49,7 +49,7 @@ def get_current_user(
     if user_id is None:
         raise HTTPException(
             status_code=401,
-            detail="Could not validate credentials"
+            detail="Could not validate credentials."
         )
 
     return find_user(user_id)
