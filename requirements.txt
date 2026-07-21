@@ -4,3 +4,5 @@ psycopg[binary]
 python-dotenv
 passlib[bcrypt]
 PyJWT
+pytest
+httpx2
