@@ -14,7 +14,10 @@ def find_user(
         user = get_user(connection, user_id)
 
     if user is None:
-        raise HTTPException(status_code=404, detail="User does not exist.")
+        raise HTTPException(
+            status_code=404,
+            detail="User does not exist."
+        )
 
     return UserResponse(
         id=user["id"],
@@ -41,4 +44,7 @@ def create_user(
         )
     
     except psycopg.errors.UniqueViolation:
-        raise HTTPException(status_code=409, detail="User already exists.")
+        raise HTTPException(
+            status_code=409,
+            detail="User already exists."
+        )

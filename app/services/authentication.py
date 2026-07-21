@@ -9,6 +9,8 @@ from app.schemas.authentication import UserLogin, UserAuthentication
 from app.schemas.users import UserResponse
 
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
 def log_user(
         user: UserLogin
     ) -> UserAuthentication:
@@ -17,10 +19,16 @@ def log_user(
         login_information = get_login_information(connection, user.email)
 
     if login_information is None:
-        raise HTTPException(status_code=401, detail="Authentication failed")
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication failed"
+        )
 
     if not verify_password(user.password, str(login_information["password_hash"])):
-        raise HTTPException(status_code=401, detail="Authentication failed")
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication failed"
+        )
 
     token = create_access_token({ "sub": str(login_information["id"]) })
 
@@ -32,8 +40,6 @@ def log_user(
             created_at=login_information["created_at"]
         )
     )
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 def get_current_user(
         token: Annotated[str, Depends(oauth2_scheme)]
@@ -47,4 +53,3 @@ def get_current_user(
         )
 
     return find_user(user_id)
-

@@ -4,6 +4,7 @@ from app.routes.version import router as version_router
 from app.routes.users import router as users_router
 from app.routes.authentication import router as authentication_router
 
+
 app = FastAPI(title="Camagru")
 
 app.include_router(home_router)

@@ -21,7 +21,9 @@ def access_user(
 
     user = find_user(user_id)
 
-    return PublicUserResponse(username=user.username)
+    return PublicUserResponse(
+        username=user.username
+    )
 
 @router.post("/")
 def submit_user(

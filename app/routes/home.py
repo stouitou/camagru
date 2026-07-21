@@ -1,8 +1,12 @@
 from fastapi import APIRouter
 
+
 router = APIRouter()
 
 @router.get("/")
-def home() -> dict:
+def home(
+    ) -> dict:
 
-    return {"message": "Hello, Camagru!"}
+    return {
+        "message": "Hello, Camagru!"
+    }

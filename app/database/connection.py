@@ -3,8 +3,10 @@ from typing import Generator
 import psycopg
 import app.config as config
 
+
 @contextmanager
-def get_connection() -> Generator[psycopg.Connection, None, None]:
+def get_connection(
+    ) -> Generator[psycopg.Connection, None, None]:
 
     with psycopg.connect(
         host=config.POSTGRES_HOST,
