@@ -50,3 +50,12 @@ def test_user_login_unknown_email(
 
     assert response.status_code == 401
     assert body["detail"] == "Authentication failed."
+
+def test_user_login_missing_field(
+    ) -> None:
+
+    response = client.post(url="/auth/login", json={
+        "email": "lisa@gmail.com",
+    })
+
+    assert response.status_code == 422
