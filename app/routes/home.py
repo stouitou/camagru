@@ -5,7 +5,7 @@ router = APIRouter()
 
 @router.get("/")
 def home(
-    ) -> dict:
+    ) -> dict[str, str]:
 
     return {
         "message": "Hello, Camagru!"

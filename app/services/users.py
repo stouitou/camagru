@@ -1,8 +1,10 @@
 import psycopg
 from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.repositories.users import get_user, insert_user,username_already_exists
+from app.repositories.users import get_user, insert_user, username_already_exists
+from app.repositories.verification import insert_verification_token
 from app.utils.security import hash_password
+from app.utils.token import generate_verification_token
 from app.schemas.users import UserCreate, UserResponse
 
 
@@ -39,9 +41,11 @@ def create_user(
 
             password_hash = hash_password(user.password)
             user_created = insert_user(connection, user.username, user.email, password_hash)
+            if user_created is None:
+                return None
 
-        if user_created is None:
-            return None
+            token = generate_verification_token()
+            insert_verification_token(connection, user_created["id"], token)
 
         return UserResponse(
             id=user_created["id"],

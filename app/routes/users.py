@@ -7,14 +7,14 @@ from app.dependencies.authentication import get_current_user
 
 router = APIRouter(prefix="/users")
 
-@router.get("/me/")
+@router.get("/me")
 def access_me(
         current_user: Annotated[UserResponse, Depends(get_current_user)]
     ) -> UserResponse:
 
     return current_user
 
-@router.get("/{user_id}/")
+@router.get("/{user_id}")
 def access_user(
         user_id: int
     ) -> PublicUserResponse:
