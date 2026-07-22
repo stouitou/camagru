@@ -10,11 +10,11 @@ def test_user_login_success(
     client.post(url="/users", json={
         "username": "nola",
         "email": "nola@gmail.com",
-        "password": "mysecretpassword"
+        "password": "my1Secret-Password"
     })
     response = client.post(url="/auth/login", json={
         "email": "nola@gmail.com",
-        "password": "mysecretpassword"
+        "password": "my1Secret-Password"
     })
     body = response.json()
 
@@ -28,11 +28,11 @@ def test_user_login_password_failure(
     client.post(url="/users", json={
         "username": "david",
         "email": "david@gmail.com",
-        "password": "azertyuiop"
+        "password": "azertyuiop654~"
     })
     response = client.post(url="/auth/login", json={
         "email": "david@gmail.com",
-        "password": "qwertyuiop"
+        "password": "qwertyuiop456-"
     })
     body = response.json()
 
@@ -44,7 +44,7 @@ def test_user_login_unknown_email(
 
     response = client.post(url="/auth/login", json={
         "email": "lisa@gmail.com",
-        "password": "lisa"
+        "password": "lisa741*"
     })
     body = response.json()
 

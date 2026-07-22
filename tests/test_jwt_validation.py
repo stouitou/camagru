@@ -10,11 +10,11 @@ def test_jwt_validation_success(
     client.post(url="/users", json={
         "username": "alice",
         "email": "alice@gmail.com",
-        "password": "alice"
+        "password": "aLice321="
     })
     response_login = client.post(url="/auth/login", json={
         "email": "alice@gmail.com",
-        "password": "alice"
+        "password": "aLice321="
     })
     token = response_login.json()["token"]
 

@@ -1,7 +1,7 @@
 import psycopg
 from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.repositories.users import get_user, insert_user
+from app.repositories.users import get_user, insert_user,username_already_exists
 from app.utils.security import hash_password
 from app.schemas.users import UserCreate, UserResponse
 
@@ -30,8 +30,14 @@ def create_user(
     ) -> UserResponse | None:
 
     try:
-        password_hash = hash_password(user.password)
         with get_connection() as connection:
+            if username_already_exists(connection, user.username):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Username already exists."
+                )
+
+            password_hash = hash_password(user.password)
             user_created = insert_user(connection, user.username, user.email, password_hash)
 
         if user_created is None:

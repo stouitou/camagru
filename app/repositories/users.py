@@ -69,3 +69,21 @@ def insert_user(
         "username": answer[1],
         "created_at": answer[2]
     }
+
+def username_already_exists(
+        connection: psycopg.Connection,
+        username: str,
+    ) -> bool:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT 1
+            FROM users
+            WHERE LOWER(username) = LOWER(%s)
+        ;""",
+        (
+            username,
+        ))
+        answer: tuple[int] | None = cursor.fetchone()
+    
+    return answer is not None

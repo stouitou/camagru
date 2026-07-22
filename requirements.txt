@@ -6,3 +6,4 @@ passlib[bcrypt]
 PyJWT
 pytest
 httpx2
+email-validator
