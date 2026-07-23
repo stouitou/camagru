@@ -1,37 +1,32 @@
-from fastapi.testclient import TestClient
-from app.main import app
+from utils import submit_user_for_tests
 
-
-client = TestClient(app)
 
 def test_user_creation_success(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "sarah",
-        "email": "sarah@gmail.com",
-        "password": "String123#"
-    })
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "String123#"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 200
-    assert body["username"] == "sarah"
+    assert body["username"] == user_username
     assert "id" in body
     assert "created_at" in body
 
 def test_user_creation_duplication(
     ) -> None:
 
-    client.post(url="/users", json={
-        "username": "chloe",
-        "email": "chloe@hotmail.com",
-        "password": "secreT456!"
-    })
-    response = client.post(url="/users", json={
-        "username": "kloe",
-        "email": "chloe@hotmail.com",
-        "password": "secrEt963)"
-    })
+    user_username1: str = "chloe"
+    user_password1: str = "secreT456!"
+    user_username2: str = "kloe"
+    user_password2: str = "secreT456789!"
+    user_email: str = "chloe@gmail.com"
+
+    submit_user_for_tests(user_username1, user_email, user_password1)
+    response = submit_user_for_tests(user_username2, user_email, user_password2)
     body = response.json()
 
     assert response.status_code == 409
@@ -40,11 +35,11 @@ def test_user_creation_duplication(
 def test_user_creation_bad_username_too_short(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "f",
-        "email": "fanny@hotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "f"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -53,11 +48,11 @@ def test_user_creation_bad_username_too_short(
 def test_user_creation_bad_username_too_long(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fannyfannyfannyfannyfannyfannyfannyfannyfannyfannyfannyfanny",
-        "email": "fanny@hotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "fannyfannyfannyfannyfannyfannyfannyfannyfannyfannyfannyfanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -66,11 +61,11 @@ def test_user_creation_bad_username_too_long(
 def test_user_creation_bad_username_forbidden_character(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny@home",
-        "email": "fanny@hotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "fanny@home"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -79,11 +74,11 @@ def test_user_creation_bad_username_forbidden_character(
 def test_user_creation_bad_username_starts_with_forbidden_character(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "_fanny",
-        "email": "fanny@hotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "_fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -92,11 +87,11 @@ def test_user_creation_bad_username_starts_with_forbidden_character(
 def test_user_creation_bad_username_ends_with_forbidden_character(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny-",
-        "email": "fanny@hotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "fanny-"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -105,11 +100,11 @@ def test_user_creation_bad_username_ends_with_forbidden_character(
 def test_user_creation_bad_email_no_at(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fannyhotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fannyhotmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -118,11 +113,11 @@ def test_user_creation_bad_email_no_at(
 def test_user_creation_bad_email_too_many_at(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hot@mail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@hot@mail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -131,11 +126,11 @@ def test_user_creation_bad_email_too_many_at(
 def test_user_creation_bad_email_consecutive_dots(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fan..ny@hotmail.com",
-        "password": "secRet789+"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fan..ny@hotmail.com"
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -144,11 +139,11 @@ def test_user_creation_bad_email_consecutive_dots(
 def test_user_creation_bad_email_empty(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "",
-        "password": "secRet789+"
-    })
+    user_username: str = "fanny"
+    user_email: str = ""
+    user_password: str = "secRet789+"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -157,11 +152,11 @@ def test_user_creation_bad_email_empty(
 def test_user_creation_bad_password_too_short(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hotmail.com",
-        "password": "eIght-1"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "eIght-1"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -170,11 +165,11 @@ def test_user_creation_bad_password_too_short(
 def test_user_creation_bad_password_no_uppercase_letter(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hotmail.com",
-        "password": "eight-1a"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "eight-1a"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -183,11 +178,11 @@ def test_user_creation_bad_password_no_uppercase_letter(
 def test_user_creation_bad_password_no_lowercase_letter(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hotmail.com",
-        "password": "EIGHT-1A"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "EIGHT-1A"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -196,11 +191,11 @@ def test_user_creation_bad_password_no_lowercase_letter(
 def test_user_creation_bad_password_no_digit(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hotmail.com",
-        "password": "EIGHT-aA"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "EIGHT-aA"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -209,11 +204,11 @@ def test_user_creation_bad_password_no_digit(
 def test_user_creation_bad_password_no_special_character(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hotmail.com",
-        "password": "EIGHT8aA"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "EIGHT8aA"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -222,11 +217,11 @@ def test_user_creation_bad_password_no_special_character(
 def test_user_creation_bad_password_non_printable_character(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "fanny",
-        "email": "fanny@hotmail.com",
-        "password": "\nEIGHT8*aA"
-    })
+    user_username: str = "fanny"
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "\nEIGHT8*aA"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     assert response.status_code == 422
@@ -235,9 +230,9 @@ def test_user_creation_bad_password_non_printable_character(
 def test_user_creation_missing_field(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "email": "camille@hotmail.fr",
-        "password": "caMille1003_"
-    })
+    user_email: str = "fanny@gmail.com"
+    user_password: str = "\nEIGHT8*aA"
+
+    response = submit_user_for_tests(None, user_email, user_password)
 
     assert response.status_code == 422

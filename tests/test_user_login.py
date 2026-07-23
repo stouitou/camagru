@@ -1,38 +1,36 @@
-from fastapi.testclient import TestClient
-from app.main import app
+from utils import client, submit_user_for_tests
 
-
-client = TestClient(app)
 
 def test_user_login_success(
     ) -> None:
 
-    client.post(url="/users", json={
-        "username": "nola",
-        "email": "nola@gmail.com",
-        "password": "my1Secret-Password"
-    })
+    user_username: str = "nola"
+    user_email: str = "nola@gmail.com"
+    user_password: str = "my1Secret-Password"
+
+    submit_user_for_tests(user_username, user_email, user_password)
     response = client.post(url="/auth/login", json={
-        "email": "nola@gmail.com",
-        "password": "my1Secret-Password"
+        "email": user_email,
+        "password": user_password
     })
     body = response.json()
 
     assert response.status_code == 200
     assert "token" in body
-    assert body["user"]["username"] == "nola"
+    assert body["user"]["username"] == user_username
     
 def test_user_login_password_failure(
     ) -> None:
 
-    client.post(url="/users", json={
-        "username": "david",
-        "email": "david@gmail.com",
-        "password": "azertyuiop654~"
-    })
+    user_username: str = "david"
+    user_email: str = "david@gmail.com"
+    user_password: str = "azertyuiop654~"
+    wrong_password: str = "qwertyuiop456-"
+
+    submit_user_for_tests(user_username, user_email, user_password)
     response = client.post(url="/auth/login", json={
-        "email": "david@gmail.com",
-        "password": "qwertyuiop456-"
+        "email": user_email,
+        "password": wrong_password
     })
     body = response.json()
 

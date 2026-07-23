@@ -1,18 +1,15 @@
-from fastapi.testclient import TestClient
-from app.main import app
+from utils import client, submit_user_for_tests
 from app.database.connection import get_connection
 
-
-client = TestClient(app)
 
 def test_user_verification_success(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "melodie",
-        "email": "melodie@gmail.com",
-        "password": "StRiNg123#@!"
-    })
+    user_username: str = "melodie"
+    user_email: str = "melodie@gmail.com"
+    user_password: str = "StRiNg123#@!"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     with get_connection() as connection:
@@ -51,8 +48,11 @@ def test_user_verification_success(
             cursor_user.execute("""
                 SELECT is_verified
                 FROM users
-                WHERE username = 'melodie'
-            ;""")
+                WHERE username = %s
+            ;""",
+            (
+                user_username,
+            ))
             answer: tuple[int] | None = cursor_user.fetchone()
 
     assert answer[0] == True
@@ -74,11 +74,11 @@ def test_user_verification_success(
 def test_user_verification_invalid_token(
     ) -> None:
 
-    client.post(url="/users", json={
-        "username": "cleo",
-        "email": "cleo@gmail.com",
-        "password": "#@!StRiNg123"
-    })
+    user_username: str = "cleo"
+    user_email: str = "cleo@gmail.com"
+    user_password: str = "#@!StRiNg123"
+
+    submit_user_for_tests(user_username, user_email, user_password)
 
     response = client.get(url="/auth/verify", params=f"token=74108520963")
     body = response.json()
@@ -89,11 +89,11 @@ def test_user_verification_invalid_token(
 def test_user_verification_expired_token(
     ) -> None:
 
-    response = client.post(url="/users", json={
-        "username": "pierre",
-        "email": "pierre@gmail.com",
-        "password": "StRiNg#@!123"
-    })
+    user_username: str = "pierre"
+    user_email: str = "pierre@gmail.com"
+    user_password: str = "StRiNg#@!123"
+
+    response = submit_user_for_tests(user_username, user_email, user_password)
     body = response.json()
 
     with get_connection() as connection:
