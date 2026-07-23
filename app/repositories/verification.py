@@ -52,7 +52,7 @@ def get_verification_token(
         "expires_at": answer[1]
     }
 
-def delete_verification_token(
+def delete_verification_token_by_token_value(
         connection: psycopg.Connection,
         token: str,
     ) -> None:
@@ -66,16 +66,15 @@ def delete_verification_token(
             token,
         ))
 
-def verify_user(
+def delete_verification_token_by_user_id(
         connection: psycopg.Connection,
         user_id: int,
     ) -> None:
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            UPDATE users
-            SET is_verified = TRUE
-            WHERE id = %s
+            DELETE FROM verification_tokens
+            WHERE user_id = %s
         ;""",
         (
             user_id,

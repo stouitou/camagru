@@ -6,7 +6,7 @@ router = APIRouter(prefix="/version")
 
 @router.get("/")
 def version(
-    ) -> dict:
+    ) -> dict[str, str]:
 
     version = get_database_version()
 

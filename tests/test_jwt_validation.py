@@ -30,7 +30,7 @@ def test_jwt_validation_success(
     assert response.status_code == 200
     assert body["username"] == user_username
 
-def test_jwt_validation_wrong_token(
+def test_jwt_validation_invalid_token(
     ) -> None:
 
     response = client.get(

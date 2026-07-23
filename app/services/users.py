@@ -1,31 +1,12 @@
 import psycopg
 from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.repositories.users import get_user, insert_user, username_already_exists
-from app.repositories.verification import insert_verification_token
+from app.repositories.users import insert_user, delete_user, get_user, get_email_by_user_id, update_user_username, update_user_email, update_user_password_hash, update_user_verification, username_already_exists, username_already_exists_except_user, email_already_exists_except_user
+from app.repositories.verification import insert_verification_token, delete_verification_token_by_user_id
 from app.utils.security import hash_password
 from app.utils.token import generate_verification_token
-from app.schemas.users import UserCreate, UserResponse
+from app.schemas.users import UserCreate, UserUpdate, UserResponse
 
-
-def find_user(
-        user_id: int
-    ) -> UserResponse:
-
-    with get_connection() as connection:
-        user = get_user(connection, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User does not exist."
-        )
-
-    return UserResponse(
-        id=user["id"],
-        username=user["username"],
-        created_at=user["created_at"]
-    )
 
 def create_user(
         user: UserCreate
@@ -58,3 +39,118 @@ def create_user(
             status_code=409,
             detail="User already exists."
         )
+
+def find_user(
+        user_id: int
+    ) -> UserResponse:
+
+    with get_connection() as connection:
+        user = get_user(connection, user_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User does not exist."
+        )
+
+    return UserResponse(
+        id=user["id"],
+        username=user["username"],
+        created_at=user["created_at"]
+    )
+
+def update_user(
+        user_id: int,
+        user_new_information: UserUpdate
+    ):
+
+    try:
+        if user_new_information.username is None \
+            and user_new_information.email is None \
+            and user_new_information.password is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Nothing to change."
+            )
+
+        with get_connection() as connection:
+            user = get_user(connection, user_id)
+
+        if user is None:
+            raise HTTPException(
+            status_code=404,
+            detail="User does not exist."
+        )
+
+        if user_new_information.username:
+            if user_new_information.username == user["username"]:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Same username."
+                )
+
+        if user_new_information.email:
+            if get_email_by_user_id(connection, user["id"]) == user_new_information.email:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Same email."
+                )
+
+        with get_connection() as connection:
+            if user_new_information.username is not None:
+                if username_already_exists_except_user(connection, user["id"], user_new_information.username):
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Username already exists."
+                    )
+                update_user_username(connection, user_id, user_new_information.username)
+            if user_new_information.email is not None:
+                if email_already_exists_except_user(connection, user["id"], user_new_information.email):
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Email already exists."
+                    )
+                update_user_email(connection, user_id, user_new_information.email)
+                update_user_verification(connection, user_id, False)
+                token = generate_verification_token()
+                delete_verification_token_by_user_id(user["id"])
+                insert_verification_token(connection, user["id"], token)
+            if user_new_information.password is not None:
+                password_hash = hash_password(user_new_information.password)
+                update_user_password_hash(connection, user_id, password_hash)        
+
+            user = get_user(connection, user_id)
+
+        if user is None:
+            raise HTTPException(
+            status_code=404,
+            detail="User does not exist."
+        )
+
+        return UserResponse(
+            id=user["id"],
+            username=user["username"],
+            created_at=user["created_at"]
+        )
+    
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="User already exists."
+        )
+
+def remove_user(
+        user_id: int
+    ) -> None:
+
+    with get_connection() as connection:
+        user = get_user(connection, user_id)
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User does not exist."
+            )
+
+        delete_user(connection, user_id)
+        
