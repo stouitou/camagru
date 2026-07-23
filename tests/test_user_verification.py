@@ -1,0 +1,136 @@
+from fastapi.testclient import TestClient
+from app.main import app
+from app.database.connection import get_connection
+
+
+client = TestClient(app)
+
+def test_user_verification_success(
+    ) -> None:
+
+    response = client.post(url="/users", json={
+        "username": "melodie",
+        "email": "melodie@gmail.com",
+        "password": "StRiNg123#@!"
+    })
+    body = response.json()
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor_user:
+            cursor_user.execute("""
+                SELECT id
+                FROM users
+                WHERE username = %s
+            ;""",
+            (
+                body["username"],
+            ))
+            user_id: tuple[int] | None = cursor_user.fetchone()
+
+        with connection.cursor() as cursor_token:
+            cursor_token.execute("""
+                SELECT token
+                FROM verification_tokens
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id[0],
+            ))
+            token: tuple[str] | None = cursor_token.fetchone()
+
+    response = client.get(url="/auth/verify", params=f"token={token[0]}")
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body == {
+        "message": "User verified"
+    }
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor_user:
+            cursor_user.execute("""
+                SELECT is_verified
+                FROM users
+                WHERE username = 'melodie'
+            ;""")
+            answer: tuple[int] | None = cursor_user.fetchone()
+
+    assert answer[0] == True
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor_token_deletion:
+            cursor_token_deletion.execute("""
+                SELECT 1
+                FROM verification_tokens
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id[0],
+            ))
+            token: tuple[str] | None = cursor_token_deletion.fetchone()
+
+    assert token is None
+
+def test_user_verification_invalid_token(
+    ) -> None:
+
+    client.post(url="/users", json={
+        "username": "cleo",
+        "email": "cleo@gmail.com",
+        "password": "#@!StRiNg123"
+    })
+
+    response = client.get(url="/auth/verify", params=f"token=74108520963")
+    body = response.json()
+
+    assert response.status_code == 404
+    assert body["detail"] == "Invalid token."
+
+def test_user_verification_expired_token(
+    ) -> None:
+
+    response = client.post(url="/users", json={
+        "username": "pierre",
+        "email": "pierre@gmail.com",
+        "password": "StRiNg#@!123"
+    })
+    body = response.json()
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor_user:
+            cursor_user.execute("""
+                SELECT id
+                FROM users
+                WHERE username = %s
+            ;""",
+            (
+                body["username"],
+            ))
+            user_id: tuple[int] | None = cursor_user.fetchone()
+
+        with connection.cursor() as cursor_token_modification:
+            cursor_token_modification.execute("""
+                UPDATE verification_tokens
+                SET expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second'
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id[0],
+            ))
+
+        with connection.cursor() as cursor_token:
+            cursor_token.execute("""
+                SELECT token
+                FROM verification_tokens
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id[0],
+            ))
+            token: tuple[str] | None = cursor_token.fetchone()
+
+    response = client.get(url="/auth/verify", params=f"token={token[0]}")
+    body = response.json()
+
+    assert response.status_code == 404
+    assert body["detail"] == "Invalid token."

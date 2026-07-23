@@ -18,7 +18,7 @@ def test_user_creation_success(
     assert body["username"] == "sarah"
     assert "id" in body
     assert "created_at" in body
-    
+
 def test_user_creation_duplication(
     ) -> None:
 

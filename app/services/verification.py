@@ -1,4 +1,3 @@
-import psycopg
 from fastapi import HTTPException
 from datetime import datetime
 from app.database.connection import get_connection

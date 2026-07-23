@@ -8,6 +8,7 @@ def test_home(
     ) -> None:
 
     response = client.get("/")
+    body = response.json()
 
     assert response.status_code == 200
-    assert response.json() == {"message": "Hello, Camagru!"}
+    assert body == {"message": "Hello, Camagru!"}
