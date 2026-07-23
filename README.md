@@ -1,39 +1,114 @@
-## Decisions
+# Camagru
+
+Backend implementation of Camagru, a photo sharing web application developed as part of the 42 curriculum.
+
+## Current status
+
+Implemented:
+
+- User registration
+- JWT authentication
+- Email verification
+- User profile access
+
+In progress:
+
+- Photo upload
+- Comments
+- Likes
 
 ## Architecture
 
-Route → Service → Repository
+The backend follows a layered architecture:
 
-- Routes: gestion HTTP
-- Services: logique métier
-- Repositories: accès PostgreSQL
+```
+Route → Service → Repository
+```
+
+- **Routes**: HTTP layer (FastAPI endpoints).
+- **Services**: business logic.
+- **Repositories**: PostgreSQL access.
 
 ## Authentication
 
 JWT authentication.
 
-Flow:
+### Registration flow
 
-POST /users/
-    creates account
+```
+POST /users
+    ↓
+Create user (is_verified = false)
+    ↓
+Generate verification token
+    ↓
+Store verification token
+```
 
+### Account verification
+
+```
+GET /auth/verify?token=<token>
+    ↓
+Validate token
+    ↓
+Check expiration
+    ↓
+Activate account
+    ↓
+Delete verification token
+```
+
+### Login flow
+
+```
 POST /auth/login
-    returns JWT token
+    ↓
+Verify credentials
+    ↓
+Generate JWT
+    ↓
+Return authenticated user + JWT
+```
 
+### Authenticated endpoints
+
+```
 GET /users/me
-    requires Bearer token
+```
 
-### Authentication decisions
+Requires:
 
-- Users are created with is_verified = false.
-- Email verification flow will be implemented later.
-- Access restrictions for unverified users will be decided when implementing verification.
+```
+Authorization: Bearer <JWT>
+```
+
+## User validation
+
+User creation validates:
+
+- username
+  - 2–50 characters
+  - letters, digits, `-` and `_`
+  - cannot start or end with `-` or `_`
+  - case-insensitive uniqueness
+
+- email
+  - validated with `email-validator`
+  - stored in lowercase
+
+- password
+  - 8–255 printable characters
+  - at least one lowercase letter
+  - at least one uppercase letter
+  - at least one digit
+  - at least one special character
 
 ## Database
 
-PostgreSQL schema initialized from sql/schema.sql.
+PostgreSQL schema initialized from:`sql/schema.sql`
 
-Main entities:
+Current tables:
 
 - users
 - photos
@@ -44,12 +119,23 @@ Main entities:
 
 ## Tests
 
+Run all tests:
+
 ```bash
 podman compose build
 podman compose up -d db
-podman compose run --rm app pytest -s
+podman compose run --rm app pytest
 podman compose down -v
 ```
+
+Current test coverage includes:
+
+- user creation
+- input validation
+- login
+- JWT validation
+- account verification
+
 
 ## Stack
 
@@ -57,6 +143,7 @@ podman compose down -v
 - FastAPI
 - PostgreSQL 17
 - Psycopg 3
-- Docker Compose
-- JWT
 - Passlib
+- PyJWT
+- Docker Compose
+- Pytest
