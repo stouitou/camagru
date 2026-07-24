@@ -1,5 +1,23 @@
-from tests.helpers import client, create_authenticated_user_for_tests, authenticate_user_for_tests, submit_user_for_tests, verify_user_for_tests, get_user_verification_status_for_tests, get_verification_token_for_tests, get_user_email_for_tests, update_user_profile_for_tests, get_user_verification_tokens_for_tests
-from app.database.connection import get_connection
+from app.errors import \
+    USER_ALREADY_EXISTS, \
+    USERNAME_ALREADY_EXISTS, \
+    AUTHENTICATION_FAILED, \
+    NOTHING_TO_UPDATE, \
+    USERNAME_UNCHANGED, \
+    EMAIL_UNCHANGED, \
+    CREDENTIALS_INVALID, \
+    AUTHENTICATION_REQUIRED
+from tests.helpers import \
+    client, \
+    create_authenticated_user_for_tests, \
+    authenticate_user_for_tests, \
+    submit_user_for_tests, \
+    verify_user_for_tests, \
+    get_user_verification_status_for_tests, \
+    get_verification_token_for_tests, \
+    get_user_email_for_tests, \
+    update_user_profile_for_tests, \
+    get_user_verification_tokens_for_tests
 
 
 def test_user_profile_update_all_success(
@@ -38,7 +56,7 @@ def test_user_profile_update_all_success(
 
     body = old_email_and_password_response.json()
     assert old_email_and_password_response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
     old_email_and_new_password_response = authenticate_user_for_tests(
         user_email,
@@ -48,7 +66,7 @@ def test_user_profile_update_all_success(
 
     body = old_email_and_new_password_response.json()
     assert old_email_and_new_password_response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
     new_email_and_old_password_response = authenticate_user_for_tests(
         new_email,
@@ -58,7 +76,7 @@ def test_user_profile_update_all_success(
 
     body = new_email_and_old_password_response.json()
     assert new_email_and_old_password_response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
     new_email_and_password_response = authenticate_user_for_tests(
         new_email,
@@ -147,7 +165,7 @@ def test_user_profile_update_email_success(
 
     body = old_email_response.json()
     assert old_email_response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
     new_email_response = authenticate_user_for_tests(
         new_email,
@@ -189,7 +207,7 @@ def test_user_profile_update_password_success(
 
     body = old_password_response.json()
     assert old_password_response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
     new_password_response = authenticate_user_for_tests(
         user_email,
@@ -198,7 +216,7 @@ def test_user_profile_update_password_success(
     assert new_password_response is not None
     assert new_password_response.status_code == 200
 
-def test_user_profile_update_nothing_to_change(
+def test_user_profile_update_NOTHING_TO_UPDATE(
     ) -> None:
 
     user_username: str = "romain"
@@ -220,7 +238,7 @@ def test_user_profile_update_nothing_to_change(
     )
     body = response.json()
     assert response.status_code == 409
-    assert body["detail"] == "Nothing to change."
+    assert body["detail"] == NOTHING_TO_UPDATE
 
 def test_user_profile_update_username_already_exists(
     ) -> None:
@@ -254,7 +272,7 @@ def test_user_profile_update_username_already_exists(
     )
     body = response.json()
     assert response.status_code == 409
-    assert body["detail"] == "Username already exists."
+    assert body["detail"] == USERNAME_ALREADY_EXISTS
 
 def test_user_profile_update_email_already_exists(
     ) -> None:
@@ -288,9 +306,9 @@ def test_user_profile_update_email_already_exists(
     )
     body = response.json()
     assert response.status_code == 409
-    assert body["detail"] == "User already exists."
+    assert body["detail"] == USER_ALREADY_EXISTS
 
-def test_user_profile_update_same_username(
+def test_user_profile_update_USERNAME_UNCHANGED(
     ) -> None:
 
     user_username: str = "vincent"
@@ -312,9 +330,9 @@ def test_user_profile_update_same_username(
     )
     body = response.json()
     assert response.status_code == 409
-    assert body["detail"] == "Same username."
+    assert body["detail"] == USERNAME_UNCHANGED
 
-def test_user_profile_update_same_email(
+def test_user_profile_update_EMAIL_UNCHANGED(
     ) -> None:
 
     user_username: str = "freddy"
@@ -336,7 +354,7 @@ def test_user_profile_update_same_email(
     )
     body = response.json()
     assert response.status_code == 409
-    assert body["detail"] == "Same email."
+    assert body["detail"] == EMAIL_UNCHANGED
 
 def test_user_profile_update_bad_username(
     ) -> None:
@@ -436,7 +454,7 @@ def test_user_profile_update_invalid_token(
     )
     body = response.json()
     assert response.status_code == 401
-    assert body["detail"] == "Could not validate credentials."
+    assert body["detail"] == CREDENTIALS_INVALID
 
 def test_user_profile_update_missing_header(
     ) -> None:
@@ -463,4 +481,4 @@ def test_user_profile_update_missing_header(
     )
     body = response.json()
     assert response.status_code == 401
-    assert body["detail"] == "Not authenticated"
+    assert body["detail"] == AUTHENTICATION_REQUIRED

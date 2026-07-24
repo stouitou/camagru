@@ -1,5 +1,6 @@
 import psycopg
 from fastapi import HTTPException
+from app.errors import USER_ALREADY_EXISTS, USERNAME_ALREADY_EXISTS, USER_NOT_FOUND, NOTHING_TO_UPDATE, USERNAME_UNCHANGED, EMAIL_UNCHANGED
 from app.database.connection import get_connection
 from app.repositories.users import insert_user, delete_user, get_user, get_email_by_user_id, update_user_username, update_user_email, update_user_password_hash, update_user_verification, username_already_exists, username_already_exists_except_user, email_already_exists_except_user
 from app.repositories.verification import insert_verification_token, delete_verification_token_by_user_id
@@ -17,7 +18,7 @@ def create_user(
             if username_already_exists(connection, user.username):
                 raise HTTPException(
                     status_code=409,
-                    detail="Username already exists."
+                    detail=USERNAME_ALREADY_EXISTS
                 )
 
             password_hash = hash_password(user.password)
@@ -46,7 +47,7 @@ def create_user(
     except psycopg.errors.UniqueViolation:
         raise HTTPException(
             status_code=409,
-            detail="User already exists."
+            detail=USER_ALREADY_EXISTS
         )
 
 def find_user(
@@ -59,7 +60,7 @@ def find_user(
     if user is None:
         raise HTTPException(
             status_code=404,
-            detail="User does not exist."
+            detail=USER_NOT_FOUND
         )
 
     return UserResponse(
@@ -79,7 +80,7 @@ def update_user(
             and user_new_information.password is None:
             raise HTTPException(
                 status_code=409,
-                detail="Nothing to change."
+                detail=NOTHING_TO_UPDATE
             )
 
         with get_connection() as connection:
@@ -88,14 +89,14 @@ def update_user(
         if user is None:
             raise HTTPException(
             status_code=404,
-            detail="User does not exist."
+            detail=USER_NOT_FOUND
         )
 
         if user_new_information.username:
             if user_new_information.username == user["username"]:
                 raise HTTPException(
                     status_code=409,
-                    detail="Same username."
+                    detail=USERNAME_UNCHANGED
                 )
 
         with get_connection() as connection:
@@ -103,21 +104,21 @@ def update_user(
                 if get_email_by_user_id(connection, user["id"]) == user_new_information.email:
                     raise HTTPException(
                         status_code=409,
-                        detail="Same email."
+                        detail=EMAIL_UNCHANGED
                     )
 
             if user_new_information.username is not None:
                 if username_already_exists_except_user(connection, user["id"], user_new_information.username):
                     raise HTTPException(
                         status_code=409,
-                        detail="Username already exists."
+                        detail=USERNAME_ALREADY_EXISTS
                     )
                 update_user_username(connection, user_id, user_new_information.username)
             if user_new_information.email is not None:
                 if email_already_exists_except_user(connection, user["id"], user_new_information.email):
                     raise HTTPException(
                         status_code=409,
-                        detail="User already exists."
+                        detail=USER_ALREADY_EXISTS
                     )
                 update_user_email(connection, user_id, user_new_information.email)
                 update_user_verification(connection, user_id, False)
@@ -133,7 +134,7 @@ def update_user(
         if user is None:
             raise HTTPException(
             status_code=404,
-            detail="User does not exist."
+            detail=USER_NOT_FOUND
         )
 
         return UserResponse(
@@ -145,7 +146,7 @@ def update_user(
     except psycopg.errors.UniqueViolation:
         raise HTTPException(
             status_code=409,
-            detail="User already exists."
+            detail=USER_ALREADY_EXISTS
         )
 
 def remove_user(
@@ -158,7 +159,7 @@ def remove_user(
         if user is None:
             raise HTTPException(
                 status_code=404,
-                detail="User does not exist."
+                detail=USER_NOT_FOUND
             )
 
         delete_user(connection, user_id)

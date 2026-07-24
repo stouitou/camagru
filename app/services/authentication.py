@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from app.errors import AUTHENTICATION_FAILED
 from app.database.connection import get_connection
 from app.repositories.authentication import get_login_information
 from app.utils.security import verify_password, create_access_token
@@ -16,13 +17,13 @@ def log_user(
     if login_information is None:
         raise HTTPException(
             status_code=401,
-            detail="Authentication failed."
+            detail=AUTHENTICATION_FAILED
         )
 
     if not verify_password(user.password, str(login_information["password_hash"])):
         raise HTTPException(
             status_code=401,
-            detail="Authentication failed."
+            detail=AUTHENTICATION_FAILED
         )
 
     token = create_access_token({ "sub": str(login_information["id"]) })

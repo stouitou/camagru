@@ -1,6 +1,7 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
+from app.errors import CREDENTIALS_INVALID
 from app.services.users import find_user
 from app.utils.security import decode_access_token
 from app.schemas.users import UserResponse
@@ -16,7 +17,7 @@ def get_current_user(
     if user_id is None:
         raise HTTPException(
             status_code=401,
-            detail="Could not validate credentials."
+            detail=CREDENTIALS_INVALID
         )
 
     return find_user(user_id)

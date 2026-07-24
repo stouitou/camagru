@@ -1,3 +1,4 @@
+from app.errors import USER_ALREADY_EXISTS
 from tests.helpers import submit_user_for_tests
 
 
@@ -30,7 +31,7 @@ def test_user_creation_duplication(
     body = response.json()
 
     assert response.status_code == 409
-    assert body["detail"] == "User already exists."
+    assert body["detail"] == USER_ALREADY_EXISTS
 
 def test_user_creation_bad_username_too_short(
     ) -> None:

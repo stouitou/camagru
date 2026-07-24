@@ -1,3 +1,4 @@
+from app.errors import CREDENTIALS_INVALID, AUTHENTICATION_REQUIRED
 from tests.helpers import client, submit_user_for_tests
 from app.database.connection import get_connection
 
@@ -92,7 +93,7 @@ def test_user_deletion_invalid_token(
     body = response.json()
 
     assert response.status_code == 401
-    assert body["detail"] == "Could not validate credentials."
+    assert body["detail"] == CREDENTIALS_INVALID
 
 def test_user_deletion_missing_header(
     ) -> None:
@@ -103,4 +104,4 @@ def test_user_deletion_missing_header(
     body = response.json()
 
     assert response.status_code == 401
-    assert body["detail"] == "Not authenticated"
+    assert body["detail"] == AUTHENTICATION_REQUIRED

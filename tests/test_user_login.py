@@ -1,3 +1,4 @@
+from app.errors import AUTHENTICATION_FAILED
 from tests.helpers import client, submit_user_for_tests
 
 
@@ -35,7 +36,7 @@ def test_user_login_password_failure(
     body = response.json()
 
     assert response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
 def test_user_login_unknown_email(
     ) -> None:
@@ -47,7 +48,7 @@ def test_user_login_unknown_email(
     body = response.json()
 
     assert response.status_code == 401
-    assert body["detail"] == "Authentication failed."
+    assert body["detail"] == AUTHENTICATION_FAILED
 
 def test_user_login_missing_field(
     ) -> None:
