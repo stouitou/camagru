@@ -1,4 +1,4 @@
-from tests.helpers import client, create_authenticated_user_for_tests, authenticate_user_for_tests, submit_user_for_tests, verify_user_for_tests, get_user_verification_status_for_tests, get_verification_token_for_tests, get_user_email_for_tests
+from tests.helpers import client, create_authenticated_user_for_tests, authenticate_user_for_tests, submit_user_for_tests, verify_user_for_tests, get_user_verification_status_for_tests, get_verification_token_for_tests, get_user_email_for_tests, update_user_profile_for_tests, get_user_verification_tokens_for_tests
 from app.database.connection import get_connection
 
 
@@ -20,16 +20,11 @@ def test_user_profile_update_all_success(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": new_username,
-            "email": new_email,
-            "password": new_password
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        new_username,
+        new_email,
+        new_password
     )
     body = response.json()
     assert response.status_code == 200
@@ -92,16 +87,11 @@ def test_user_profile_update_username_success(
 
     verify_user_for_tests(user["user_id"])
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": new_username,
-            "email": None,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        new_username,
+        None,
+        None
     )
     body = response.json()
     assert response.status_code == 200
@@ -130,16 +120,11 @@ def test_user_profile_update_email_success(
     first_verification_token = get_verification_token_for_tests(user["user_id"])
     assert first_verification_token is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": new_email,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        new_email,
+        None
     )
     assert response.status_code == 200
 
@@ -150,21 +135,9 @@ def test_user_profile_update_email_success(
     updated_email = get_user_email_for_tests(user["user_id"])
     assert updated_email == new_email
 
-    with get_connection() as connection:
-
-        with connection.cursor() as cursor_token:
-            cursor_token.execute("""
-                SELECT token
-                FROM verification_tokens
-                WHERE user_id = %s
-            ;""",
-            (
-                user["user_id"],
-            ))
-            second_verification_token: tuple[str] | None = cursor_token.fetchall()
-
-    assert len(second_verification_token) == 1
-    assert second_verification_token[0][0] != first_verification_token
+    all_verification_tokens = get_user_verification_tokens_for_tests(user["user_id"])
+    assert len(all_verification_tokens) == 1
+    assert all_verification_tokens[0] != first_verification_token
 
     old_email_response = authenticate_user_for_tests(
         user_email,
@@ -200,16 +173,11 @@ def test_user_profile_update_password_success(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": None,
-            "password": new_password
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        None,
+        new_password
     )
     assert response.status_code == 200
 
@@ -228,8 +196,7 @@ def test_user_profile_update_password_success(
         new_password
     )
     assert new_password_response is not None
-
-    assert response.status_code == 200
+    assert new_password_response.status_code == 200
 
 def test_user_profile_update_nothing_to_change(
     ) -> None:
@@ -245,19 +212,13 @@ def test_user_profile_update_nothing_to_change(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": None,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        None,
+        None
     )
     body = response.json()
-
     assert response.status_code == 409
     assert body["detail"] == "Nothing to change."
 
@@ -285,16 +246,11 @@ def test_user_profile_update_username_already_exists(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": user2_username,
-            "email": None,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        user2_username,
+        None,
+        None
     )
     body = response.json()
     assert response.status_code == 409
@@ -324,16 +280,11 @@ def test_user_profile_update_email_already_exists(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": user2_email,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        user2_email,
+        None
     )
     body = response.json()
     assert response.status_code == 409
@@ -353,16 +304,11 @@ def test_user_profile_update_same_username(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": user_username,
-            "email": None,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        user_username,
+        None,
+        None
     )
     body = response.json()
     assert response.status_code == 409
@@ -382,16 +328,11 @@ def test_user_profile_update_same_email(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": user_email,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        user_email,
+        None
     )
     body = response.json()
     assert response.status_code == 409
@@ -412,16 +353,11 @@ def test_user_profile_update_bad_username(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": new_username,
-            "email": None,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        new_username,
+        None,
+        None
     )
     body = response.json()
     assert response.status_code == 422
@@ -442,16 +378,11 @@ def test_user_profile_update_bad_email(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": new_email,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        new_email,
+        None
     )
     body = response.json()
     assert response.status_code == 422
@@ -472,16 +403,11 @@ def test_user_profile_update_bad_password(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer {user["user_authentication_token"]}"
-        },
-        json={
-            "username": None,
-            "email": None,
-            "password": new_password
-        }
+    response = update_user_profile_for_tests(
+        user["user_authentication_token"],
+        None,
+        None,
+        new_password
     )
     body = response.json()
     assert response.status_code == 422
@@ -502,16 +428,11 @@ def test_user_profile_update_invalid_token(
     )
     assert user is not None
 
-    response = client.patch(
-        url="/users/me",
-        headers={
-            "Authorization": f"Bearer 369.258.147"
-        },
-        json={
-            "username": new_username,
-            "email": None,
-            "password": None
-        }
+    response = update_user_profile_for_tests(
+        "invalid_token",
+        new_username,
+        None,
+        None
     )
     body = response.json()
     assert response.status_code == 401

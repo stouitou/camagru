@@ -65,13 +65,11 @@ def create_authenticated_user_for_tests(
         password: str
     ) -> dict[str, int | str] | None:
 
-    user = submit_user_for_tests(
+    submit_user_for_tests(
         username,
         email,
         password
     )
-    if user is None:
-        return None
 
     user_id = get_user_id_for_tests(username)
     if user_id is None:
@@ -81,9 +79,6 @@ def create_authenticated_user_for_tests(
         email,
         password
     )
-    if authenticated_user is None:
-        return None
-
     user_authentication_token = authenticated_user.json()["token"]
 
     return {
@@ -93,7 +88,7 @@ def create_authenticated_user_for_tests(
 
 def get_verification_token_for_tests(
         user_id: int
-    ) -> str:
+    ) -> str | None:
 
     with get_connection() as connection:
         with connection.cursor() as cursor_token:
@@ -146,9 +141,32 @@ def get_user_verification_status_for_tests(
 
     return is_verified[0]
 
+def get_user_verification_tokens_for_tests(
+        user_id: int
+    ) -> list[str] | None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor_token:
+            cursor_token.execute("""
+                SELECT token
+                FROM verification_tokens
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id,
+            ))
+            verification_tokens: list[tuple[str]] | None = cursor_token.fetchall()
+
+    if verification_tokens is None:
+        return None
+
+    all_verification_tokens = [token[0] for token in verification_tokens]
+
+    return all_verification_tokens
+
 def get_user_email_for_tests(
         user_id: int
-    ) -> str:
+    ) -> str | None:
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -166,3 +184,24 @@ def get_user_email_for_tests(
         return None
 
     return email[0]
+
+def update_user_profile_for_tests(
+        user_authentication_token: str,
+        new_username: str | None,
+        new_email: str | None,
+        new_password: str | None,
+    ) -> Response:
+
+    response = client.patch(
+        url="/users/me",
+        headers={
+            "Authorization": f"Bearer {user_authentication_token}"
+        },
+        json={
+            "username": new_username,
+            "email": new_email,
+            "password": new_password
+        }
+    )
+
+    return response
