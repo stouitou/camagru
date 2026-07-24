@@ -1,4 +1,4 @@
-from utils import client, submit_user_for_tests
+from tests.helpers import client, submit_user_for_tests
 from app.database.connection import get_connection
 
 def test_user_deletion_success(

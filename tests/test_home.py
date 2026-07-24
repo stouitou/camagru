@@ -1,4 +1,4 @@
-from utils import client
+from tests.helpers import client
 
 
 def test_home(

@@ -1,0 +1,168 @@
+from fastapi import Response
+from fastapi.testclient import TestClient
+from app.main import app
+from app.database.connection import get_connection
+
+client = TestClient(app)
+
+def submit_user_for_tests(
+        username: str,
+        email: str,
+        password: str
+    ) -> Response:
+
+    response = client.post(
+        url="/users",
+        json={
+            "username": username,
+            "email": email,
+            "password": password
+        }
+    )
+
+    return response
+
+def get_user_id_for_tests(
+        username: str
+    ) -> int | None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id
+                FROM users
+                WHERE username = %s
+            ;""",
+            (
+                username,
+            ))
+
+            user_id: tuple[int] | None = cursor.fetchone()
+
+    if user_id is None:
+        return None
+
+    return user_id[0]
+
+def authenticate_user_for_tests(
+        email: str,
+        password: str
+    ) -> Response:
+
+    response = client.post(
+        url="/auth/login",
+        json={
+            "email": email,
+            "password": password
+        }
+    )
+
+    return response
+
+def create_authenticated_user_for_tests(
+        username: str,
+        email: str,
+        password: str
+    ) -> dict[str, int | str] | None:
+
+    user = submit_user_for_tests(
+        username,
+        email,
+        password
+    )
+    if user is None:
+        return None
+
+    user_id = get_user_id_for_tests(username)
+    if user_id is None:
+        return None
+
+    authenticated_user = authenticate_user_for_tests(
+        email,
+        password
+    )
+    if authenticated_user is None:
+        return None
+
+    user_authentication_token = authenticated_user.json()["token"]
+
+    return {
+        "user_id": user_id,
+        "user_authentication_token": user_authentication_token
+    }
+
+def get_verification_token_for_tests(
+        user_id: int
+    ) -> str:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor_token:
+            cursor_token.execute("""
+                SELECT token
+                FROM verification_tokens
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id,
+            ))
+            token: tuple[str] | None = cursor_token.fetchone()
+
+    if token is None:
+        return None
+
+    return token[0]
+
+def verify_user_for_tests(
+        user_id: int
+    ) -> None:
+
+    user_verification_token = get_verification_token_for_tests(user_id)
+    if user_verification_token is None:
+        return None
+
+    client.get(
+        url="/auth/verify",
+        params=f"token={user_verification_token}"
+    )
+
+def get_user_verification_status_for_tests(
+        user_id: int
+    ) -> bool | None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT is_verified
+                FROM users
+                WHERE id = %s
+            ;""",
+            (
+                user_id,
+            ))
+            is_verified: tuple[bool] | None = cursor.fetchone()
+
+    if is_verified is None:
+        return None
+
+    return is_verified[0]
+
+def get_user_email_for_tests(
+        user_id: int
+    ) -> str:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT email
+                FROM users
+                WHERE id = %s
+            ;""",
+            (
+                user_id,
+            ))
+            email: tuple[bool] | None = cursor.fetchone()
+
+    if email is None:
+        return None
+
+    return email[0]

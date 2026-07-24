@@ -1,4 +1,4 @@
-from utils import submit_user_for_tests
+from tests.helpers import submit_user_for_tests
 
 
 def test_user_creation_success(

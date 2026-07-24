@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends
-from app.schemas.users import UserCreate, UserResponse, PublicUserResponse
-from app.services.users import find_user, create_user, remove_user
+from app.schemas.users import UserCreate, UserUpdate, UserResponse, PublicUserResponse
+from app.services.users import create_user, find_user, update_user, remove_user
 from app.dependencies.authentication import get_current_user
 
 
@@ -33,6 +33,16 @@ def access_user(
     return PublicUserResponse(
         username=user.username
     )
+
+@router.patch("/me")
+def update_profile(
+        current_user: Annotated[UserResponse, Depends(get_current_user)],
+        user_new_information: UserUpdate
+    ) -> UserResponse:
+
+    user = update_user(current_user.id, user_new_information)
+
+    return user
 
 @router.delete("/me")
 def delete_account(

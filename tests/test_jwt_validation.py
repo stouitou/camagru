@@ -1,4 +1,4 @@
-from utils import client, submit_user_for_tests
+from tests.helpers import client, submit_user_for_tests
 
 
 def test_jwt_validation_success(

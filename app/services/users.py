@@ -21,12 +21,21 @@ def create_user(
                 )
 
             password_hash = hash_password(user.password)
-            user_created = insert_user(connection, user.username, user.email, password_hash)
+            user_created = insert_user(
+                connection,
+                user.username,
+                user.email,
+                password_hash
+            )
             if user_created is None:
                 return None
 
             token = generate_verification_token()
-            insert_verification_token(connection, user_created["id"], token)
+            insert_verification_token(
+                connection,
+                user_created["id"],
+                token
+            )
 
         return UserResponse(
             id=user_created["id"],
@@ -89,14 +98,14 @@ def update_user(
                     detail="Same username."
                 )
 
-        if user_new_information.email:
-            if get_email_by_user_id(connection, user["id"]) == user_new_information.email:
-                raise HTTPException(
-                    status_code=409,
-                    detail="Same email."
-                )
-
         with get_connection() as connection:
+            if user_new_information.email:
+                if get_email_by_user_id(connection, user["id"]) == user_new_information.email:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Same email."
+                    )
+
             if user_new_information.username is not None:
                 if username_already_exists_except_user(connection, user["id"], user_new_information.username):
                     raise HTTPException(
@@ -108,13 +117,13 @@ def update_user(
                 if email_already_exists_except_user(connection, user["id"], user_new_information.email):
                     raise HTTPException(
                         status_code=409,
-                        detail="Email already exists."
+                        detail="User already exists."
                     )
                 update_user_email(connection, user_id, user_new_information.email)
                 update_user_verification(connection, user_id, False)
                 token = generate_verification_token()
-                delete_verification_token_by_user_id(user["id"])
-                insert_verification_token(connection, user["id"], token)
+                delete_verification_token_by_user_id(connection, user_id)
+                insert_verification_token(connection, user_id, token)
             if user_new_information.password is not None:
                 password_hash = hash_password(user_new_information.password)
                 update_user_password_hash(connection, user_id, password_hash)        
