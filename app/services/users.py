@@ -2,7 +2,7 @@ import psycopg
 from fastapi import HTTPException
 from app.errors import USER_ALREADY_EXISTS, USERNAME_ALREADY_EXISTS, USER_NOT_FOUND, NOTHING_TO_UPDATE, USERNAME_UNCHANGED, EMAIL_UNCHANGED
 from app.database.connection import get_connection
-from app.repositories.users import insert_user, delete_user, get_user, get_email_by_user_id, update_user_username, update_user_email, update_user_password_hash, update_user_verification, username_already_exists, username_already_exists_except_user, email_already_exists_except_user
+from app.repositories.users import insert_user, delete_user, get_user, get_email_by_user_id, update_user_username, update_user_email, update_user_password_hash, update_user_verification_status, username_exists, username_exists_for_other_users, email_exists_for_other_users
 from app.repositories.verification import insert_verification_token, delete_verification_token_by_user_id
 from app.utils.security import hash_password
 from app.utils.token import generate_verification_token
@@ -15,7 +15,7 @@ def create_user(
 
     try:
         with get_connection() as connection:
-            if username_already_exists(connection, user.username):
+            if username_exists(connection, user.username):
                 raise HTTPException(
                     status_code=409,
                     detail=USERNAME_ALREADY_EXISTS
@@ -108,20 +108,20 @@ def update_user(
                     )
 
             if user_new_information.username is not None:
-                if username_already_exists_except_user(connection, user["id"], user_new_information.username):
+                if username_exists_for_other_users(connection, user["id"], user_new_information.username):
                     raise HTTPException(
                         status_code=409,
                         detail=USERNAME_ALREADY_EXISTS
                     )
                 update_user_username(connection, user_id, user_new_information.username)
             if user_new_information.email is not None:
-                if email_already_exists_except_user(connection, user["id"], user_new_information.email):
+                if email_exists_for_other_users(connection, user["id"], user_new_information.email):
                     raise HTTPException(
                         status_code=409,
                         detail=USER_ALREADY_EXISTS
                     )
                 update_user_email(connection, user_id, user_new_information.email)
-                update_user_verification(connection, user_id, False)
+                update_user_verification_status(connection, user_id, False)
                 token = generate_verification_token()
                 delete_verification_token_by_user_id(connection, user_id)
                 insert_verification_token(connection, user_id, token)

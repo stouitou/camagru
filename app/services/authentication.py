@@ -7,7 +7,7 @@ from app.schemas.authentication import UserLogin, UserAuthentication
 from app.schemas.users import UserResponse
 
 
-def log_user(
+def authenticate_user(
         user: UserLogin
     ) -> UserAuthentication:
 

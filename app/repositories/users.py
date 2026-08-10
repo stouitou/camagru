@@ -163,7 +163,7 @@ def update_user_password_hash(
             user_id
         ))
 
-def update_user_verification(
+def update_user_verification_status(
         connection: psycopg.Connection,
         user_id: int,
         verification: bool
@@ -194,7 +194,7 @@ def delete_user(
             user_id,
         ))
 
-def username_already_exists(
+def username_exists(
         connection: psycopg.Connection,
         username: str,
     ) -> bool:
@@ -212,7 +212,7 @@ def username_already_exists(
     
     return answer is not None
 
-def username_already_exists_except_user(
+def username_exists_for_other_users(
         connection: psycopg.Connection,
         user_id: int,
         username: str,
@@ -234,7 +234,7 @@ def username_already_exists_except_user(
     
     return answer is not None
 
-def email_already_exists_except_user(
+def email_exists_for_other_users(
         connection: psycopg.Connection,
         user_id: int,
         user_email: str,

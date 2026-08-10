@@ -1,7 +1,7 @@
 import psycopg
 
 
-def fetch_version(
+def get_version(
         connection: psycopg.Connection
     ) -> str:
 

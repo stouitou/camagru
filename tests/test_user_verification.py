@@ -1,3 +1,6 @@
+from app.errors import \
+    VERIFICATION_TOKEN_INVALID, \
+    VERIFICATION_TOKEN_EXPIRED
 from tests.helpers import client, submit_user_for_tests
 from app.database.connection import get_connection
 
@@ -87,7 +90,7 @@ def test_user_verification_invalid_token(
     body = response.json()
 
     assert response.status_code == 404
-    assert body["detail"] == "Invalid token."
+    assert body["detail"] == VERIFICATION_TOKEN_INVALID
 
 def test_user_verification_expired_token(
     ) -> None:
@@ -136,4 +139,4 @@ def test_user_verification_expired_token(
     body = response.json()
 
     assert response.status_code == 404
-    assert body["detail"] == "Invalid token."
+    assert body["detail"] == VERIFICATION_TOKEN_EXPIRED

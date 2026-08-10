@@ -1,17 +1,17 @@
 from fastapi import APIRouter
 from app.schemas.authentication import UserAuthentication, UserLogin
-from app.services.authentication import log_user
+from app.services.authentication import authenticate_user
 from app.services.verification import verify_user_with_token
 
 
 router = APIRouter(prefix="/auth")
 
 @router.post("/login")
-def authenticate_user(
+def login(
         user: UserLogin
-    ) -> UserAuthentication | None:
+    ) -> UserAuthentication:
 
-    authenticated_user = log_user(user)
+    authenticated_user = authenticate_user(user)
 
     return authenticated_user
 
