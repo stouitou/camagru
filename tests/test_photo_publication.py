@@ -1,9 +1,12 @@
 from pathlib import Path
 from PIL import Image
+import tempfile
 from tests.helpers import create_authenticated_user_for_tests, post_photo_for_tests, get_photo_by_id_for_tests, get_photo_by_user_id_for_tests
-from app.config import UPLOADED_PHOTO_DIR
-from app.errors import FILE_TOO_BIG, WRONG_FILE_FORMAT
+from app.config import PHOTO_MAX_SIZE, UPLOADED_PHOTO_DIR
+from app.errors import FILE_TOO_BIG, CORRUPTED_FILE, WRONG_FILE_FORMAT, CREDENTIALS_INVALID
 
+
+IMAGE_DIR = "tests/photo_publication_images/"
 
 def test_photo_publication_png_success(
     ) -> None:
@@ -21,11 +24,13 @@ def test_photo_publication_png_success(
     )
     assert user is not None
 
-    new_photo = post_photo_for_tests(
-        file_name,
-        "image/png",
-        str(user["user_authentication_token"])
-    )
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        new_photo = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
     body = new_photo.json()
     assert new_photo.status_code == 200
     assert "id" in body
@@ -62,18 +67,20 @@ def test_photo_publication_jpg_success(
     )
     assert user is not None
 
-    new_photo = post_photo_for_tests(
-        file_name,
-        "image/jpeg",
-        str(user["user_authentication_token"])
-    )
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        new_photo = post_photo_for_tests(
+            file,
+            file_name,
+            "image/jpeg",
+            str(user["user_authentication_token"])
+        )
     body = new_photo.json()
     assert new_photo.status_code == 200
     assert "id" in body
     assert body["user_id"] == user["user_id"]
     assert body["filename"] != file_name
 
-    file_path = Path("app/static/upload") / body["filename"]
+    file_path = Path(UPLOADED_PHOTO_DIR) / body["filename"]
     assert file_path.exists()
 
     with Image.open(file_path) as img:
@@ -103,11 +110,13 @@ def test_photo_publication_png_too_large(
     )
     assert user is not None
 
-    new_photo = post_photo_for_tests(
-        file_name,
-        "image/png",
-        str(user["user_authentication_token"])
-    )
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        new_photo = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
     body = new_photo.json()
     assert new_photo.status_code == 400
     assert body["detail"] == FILE_TOO_BIG
@@ -133,16 +142,157 @@ def test_photo_publication_png_bad_format(
     )
     assert user is not None
 
-    new_photo = post_photo_for_tests(
-        file_name,
-        "image/gif",
-        str(user["user_authentication_token"])
-    )
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        new_photo = post_photo_for_tests(
+            file,
+            file_name,
+            "image/gif",
+            str(user["user_authentication_token"])
+        )
     body = new_photo.json()
     assert new_photo.status_code == 400
     assert body["detail"] == WRONG_FILE_FORMAT
 
     photo = get_photo_by_user_id_for_tests(
         int(user["user_id"])
+    )
+    assert photo is None
+
+def test_photo_publication_false_png(
+    ) -> None:
+
+    user_username: str = "matthew"
+    user_email: str = "matthew@gmail.com"
+    user_password: str = "g/Frue=]gB74l"
+
+    file_name: str = "test_false_png.png"
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        new_photo = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    body = new_photo.json()
+    assert new_photo.status_code == 400
+    assert body["detail"] == WRONG_FILE_FORMAT
+
+    photo = get_photo_by_user_id_for_tests(
+        int(user["user_id"])
+    )
+    assert photo is None
+
+def test_photo_publication_false_png(
+    ) -> None:
+
+    user_username: str = "mathias"
+    user_email: str = "mathias@gmail.com"
+    user_password: str = "*xs6d@lMdUR0++?"
+
+    file_name: str = "test_too_big.png"
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with tempfile.NamedTemporaryFile(suffix=".png") as temporary_file:
+        temporary_file.write(b"x" * (PHOTO_MAX_SIZE + 1))
+        temporary_file.seek(0)
+
+        new_photo = post_photo_for_tests(
+            temporary_file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    body = new_photo.json()
+    assert new_photo.status_code == 400
+    assert body["detail"] == FILE_TOO_BIG
+
+    photo = get_photo_by_user_id_for_tests(
+        int(user["user_id"])
+    )
+    assert photo is None
+
+def test_photo_publication_corrupted_png(
+    ) -> None:
+
+    user_username: str = "mary"
+    user_email: str = "mary@gmail.com"
+    user_password: str = "yAxOP##flUsq~428113"
+
+    png_success_file: str = "test_png_success.png"
+    file_name: str = "test_corrupted_png.png"
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{png_success_file}", "rb") as original_file:
+        original_data = original_file.read()
+    corrupted_data = original_data[:len(original_data) // 2]
+
+    with tempfile.NamedTemporaryFile(suffix=".png") as temporary_file:
+        temporary_file.write(corrupted_data)
+        temporary_file.seek(0)
+
+        new_photo = post_photo_for_tests(
+            temporary_file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    body = new_photo.json()
+    assert new_photo.status_code == 400
+    assert body["detail"] == CORRUPTED_FILE
+
+    photo = get_photo_by_user_id_for_tests(
+        int(user["user_id"])
+    )
+    assert photo is None
+
+def test_photo_publication_invalid_token(
+    ) -> None:
+
+    user_username: str = "maya"
+    user_email: str = "maya@gmail.com"
+    user_password: str = "PregFui-&1235"
+
+    file_name: str = "test_png_success.png"
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        new_photo = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            None
+        )
+    body = new_photo.json()
+    assert new_photo.status_code == 401
+    assert body["detail"] == CREDENTIALS_INVALID
+
+    photo = get_photo_by_user_id_for_tests(
+        user["user_id"]
     )
     assert photo is None

@@ -1,11 +1,11 @@
 from fastapi import Response
 from fastapi.testclient import TestClient
+from typing import BinaryIO
 from app.main import app
 from app.database.connection import get_connection
 
 
 client = TestClient(app)
-IMAGE_DIR = "tests/photo_publication_images/"
 
 def submit_user_for_tests(
         username: str,
@@ -209,25 +209,25 @@ def update_user_profile_for_tests(
     return response
 
 def post_photo_for_tests(
+        file: BinaryIO,
         filename: str,
         mime_type: str,
         token: str
     ) -> Response:
 
-    with open(f"{IMAGE_DIR}{filename}", "rb") as img:
-        response = client.post(
-            url="/photos",
-            headers={
-                "Authorization": f"Bearer {token}"
-            },
-            files={
-                "file": (
-                    filename,
-                    img,
-                    mime_type
-                ),
-            }
-        )
+    response = client.post(
+        url="/photos",
+        headers={
+            "Authorization": f"Bearer {token}"
+        },
+        files={
+            "file": (
+                filename,
+                file,
+                mime_type
+            ),
+        }
+    )
 
     return response
 
