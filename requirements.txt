@@ -7,3 +7,5 @@ PyJWT
 pytest
 httpx2
 email-validator
+python-multipart
+Pillow

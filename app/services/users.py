@@ -163,4 +163,3 @@ def remove_user(
             )
 
         delete_user(connection, user_id)
-        

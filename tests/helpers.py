@@ -3,7 +3,9 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.database.connection import get_connection
 
+
 client = TestClient(app)
+IMAGE_DIR = "tests/photo_publication_images/"
 
 def submit_user_for_tests(
         username: str,
@@ -178,7 +180,7 @@ def get_user_email_for_tests(
             (
                 user_id,
             ))
-            email: tuple[bool] | None = cursor.fetchone()
+            email: tuple[str] | None = cursor.fetchone()
 
     if email is None:
         return None
@@ -203,5 +205,66 @@ def update_user_profile_for_tests(
             "password": new_password
         }
     )
+
+    return response
+
+def post_photo_for_tests(
+        filename: str,
+        mime_type: str,
+        token: str
+    ) -> Response:
+
+    with open(f"{IMAGE_DIR}{filename}", "rb") as img:
+        response = client.post(
+            url="/photos",
+            headers={
+                "Authorization": f"Bearer {token}"
+            },
+            files={
+                "file": (
+                    filename,
+                    img,
+                    mime_type
+                ),
+            }
+        )
+
+    return response
+
+def get_photo_by_id_for_tests(
+        id: int
+    ) -> tuple[int, str] | None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT
+                    user_id,
+                    filename
+                FROM photos
+                WHERE id = %s
+            ;""",
+            (
+                id,
+            ))
+            response: tuple[int, str] | None = cursor.fetchone()
+
+    return response
+
+def get_photo_by_user_id_for_tests(
+        user_id: int
+    ) -> tuple[int] | None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id
+                FROM photos
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id,
+            ))
+            response: tuple[int] | None = cursor.fetchone()
 
     return response

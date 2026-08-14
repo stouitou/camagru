@@ -20,3 +20,8 @@ VERIFICATION_TOKEN_EXPIRED = "Verification token expired."
 
 # Generic
 NOTHING_TO_UPDATE = "Nothing to update."
+
+# Photos
+FILE_TOO_BIG = "File too big."
+WRONG_FILE_FORMAT = "Wrong file format."
+CORRUPTED_FILE = "Corrupted file."

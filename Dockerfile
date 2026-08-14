@@ -6,6 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+RUN mkdir -p /usr/local/app/app/static/upload
 COPY tests ./tests
 COPY pytest.ini ./pytest.ini
 
