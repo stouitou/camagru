@@ -1,5 +1,6 @@
 import psycopg
 from fastapi import HTTPException
+from datetime import datetime
 import uuid
 from PIL import Image, UnidentifiedImageError
 from pathlib import Path
@@ -8,8 +9,8 @@ from tempfile import SpooledTemporaryFile
 from app.config import PHOTO_MAX_SIZE, PHOTO_MAX_WIDTH, PHOTO_MAX_HEIGHT, UPLOADED_PHOTO_DIR
 from app.errors import FILE_TOO_BIG, WRONG_FILE_FORMAT, CORRUPTED_FILE, PHOTO_ERROR
 from app.database.connection import get_connection
-from app.repositories.photos import insert_photo
-from app.schemas.photos import PhotoResponse
+from app.repositories.photos import insert_photo, get_gallery_photos
+from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
 
 
 def publish_photo(
@@ -90,3 +91,16 @@ def publish_photo(
             status_code=500,
             detail=PHOTO_ERROR
         )
+
+def show_photos(
+        page: int
+    ) -> list[GalleryPhotoResponse]:
+
+    with get_connection() as connection:
+        photos_to_show: list[tuple[str, str, datetime]] = get_gallery_photos(connection, page)
+
+    return [GalleryPhotoResponse(
+        username=photo[0],
+        filename=photo[1],
+        created_at=photo[2]
+    ) for photo in photos_to_show]

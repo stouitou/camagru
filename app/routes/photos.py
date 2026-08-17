@@ -1,14 +1,14 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, UploadFile
+from fastapi import APIRouter, Depends, UploadFile, Query
 from app.schemas.users import UserResponse
-from app.schemas.photos import PhotoResponse
-from app.services.photos import publish_photo
+from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
+from app.services.photos import publish_photo, show_photos
 from app.dependencies.authentication import get_current_user
 
 
 router = APIRouter(prefix="/photos")
 
-@router.post("/")
+@router.post("")
 def submit_photo(
         current_user: Annotated[UserResponse, Depends(get_current_user)],
         file: UploadFile
@@ -20,3 +20,10 @@ def submit_photo(
     )
 
     return new_photo
+
+@router.get("")
+def display_photos(
+        page: int = Query(1, ge=1)
+    ) -> list[GalleryPhotoResponse]:
+
+    return show_photos(page)

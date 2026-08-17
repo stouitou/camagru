@@ -268,3 +268,25 @@ def get_photo_by_user_id_for_tests(
             response: tuple[int] | None = cursor.fetchone()
 
     return response
+
+def clear_photos_for_tests(
+    ) -> None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                DELETE FROM photos
+            ;""",
+        )
+
+def get_photos_for_gallery_visualisation_for_tests(
+    page: int | None = None
+) -> Response:
+
+    if page is None:
+        return client.get("/photos")
+
+    return client.get(
+        "/photos",
+        params={"page": page}
+    )

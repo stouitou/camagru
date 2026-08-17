@@ -1,5 +1,6 @@
 import psycopg
 from datetime import datetime
+from app.config import PHOTOS_PER_PAGE
 
 
 def insert_photo(
@@ -39,3 +40,31 @@ def insert_photo(
         "filename": answer[2],
         "created_at": answer[3]
     }
+
+def get_gallery_photos(
+        connection: psycopg.Connection,
+        page: int
+    ) -> list[tuple[str, str, datetime]]:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                users.username,
+                photos.filename,
+                photos.created_at
+            FROM photos
+            JOIN users
+                ON photos.user_id = users.id
+            ORDER BY
+                photos.created_at DESC,
+                photos.id DESC
+            LIMIT %s
+            OFFSET %s
+        ;""",
+        (
+            PHOTOS_PER_PAGE,
+            (page - 1) * PHOTOS_PER_PAGE
+        ))
+        answer: list[tuple[str, str, datetime]] = cursor.fetchall()
+
+    return answer
