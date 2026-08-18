@@ -286,7 +286,11 @@ def get_photos_for_gallery_visualisation_for_tests(
     if page is None:
         return client.get("/photos")
 
-    return client.get(
+    response = client.get(
         "/photos",
-        params={"page": page}
+        params={
+            "page": page
+        }
     )
+
+    return response

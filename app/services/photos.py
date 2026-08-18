@@ -7,9 +7,9 @@ from pathlib import Path
 import os
 from tempfile import SpooledTemporaryFile
 from app.config import PHOTO_MAX_SIZE, PHOTO_MAX_WIDTH, PHOTO_MAX_HEIGHT, UPLOADED_PHOTO_DIR
-from app.errors import FILE_TOO_BIG, WRONG_FILE_FORMAT, CORRUPTED_FILE, PHOTO_ERROR
+from app.errors import FILE_TOO_BIG, WRONG_FILE_FORMAT, CORRUPTED_FILE, PHOTO_ERROR, PHOTO_NOT_FOUND
 from app.database.connection import get_connection
-from app.repositories.photos import insert_photo, get_gallery_photos
+from app.repositories.photos import insert_photo, get_gallery_photos, get_photo, delete_photo_from_database
 from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
 
 
@@ -104,3 +104,28 @@ def show_photos(
         filename=photo[1],
         created_at=photo[2]
     ) for photo in photos_to_show]
+
+def remove_photo(
+        photo_id: int,
+        user_id: int
+    ) -> None:
+
+    with get_connection() as connection:
+        photo_to_remove = get_photo(connection, photo_id)
+
+    if photo_to_remove is None:
+        raise HTTPException(
+            status_code=404,
+            detail=PHOTO_NOT_FOUND
+        )
+    if photo_to_remove["user_id"] != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail=PHOTO_NOT_FOUND
+        )
+
+    target = Path(UPLOADED_PHOTO_DIR) / photo_to_remove["filename"]
+    target.unlink()
+
+    with get_connection() as connection:
+        delete_photo_from_database(connection, photo_id)

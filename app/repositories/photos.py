@@ -41,6 +41,36 @@ def insert_photo(
         "created_at": answer[3]
     }
 
+def get_photo(
+        connection: psycopg.Connection,
+        photo_id: int
+    ) -> dict[str, int | str | datetime] | None:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                id,
+                user_id,
+                filename,
+                created_at
+            FROM photos
+            WHERE id = %s
+        ;""",
+        (
+            photo_id,
+        ))
+        answer: tuple[int, int, str, datetime] | None = cursor.fetchone()
+
+    if answer is None:
+        return None
+
+    return {
+        "id": answer[0],
+        "user_id": answer[1],
+        "filename": answer[2],
+        "created_at": answer[3]
+    }
+
 def get_gallery_photos(
         connection: psycopg.Connection,
         page: int
@@ -68,3 +98,17 @@ def get_gallery_photos(
         answer: list[tuple[str, str, datetime]] = cursor.fetchall()
 
     return answer
+
+def delete_photo_from_database(
+        connection: psycopg.Connection,
+        photo_id: int
+    ) -> None:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            DELETE FROM photos
+            WHERE id = %s
+        ;""",
+        (
+            photo_id,
+        ))

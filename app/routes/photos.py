@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, UploadFile, Query
 from app.schemas.users import UserResponse
 from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
-from app.services.photos import publish_photo, show_photos
+from app.services.photos import publish_photo, show_photos, remove_photo
 from app.dependencies.authentication import get_current_user
 
 
@@ -27,3 +27,15 @@ def display_photos(
     ) -> list[GalleryPhotoResponse]:
 
     return show_photos(page)
+
+@router.delete("/{photo_id}")
+def delete_photo(
+        current_user: Annotated[UserResponse, Depends(get_current_user)],
+        photo_id: int
+    ) -> None:
+
+
+    remove_photo(
+        photo_id,
+        current_user.id
+    )
