@@ -12,3 +12,4 @@ class   GalleryPhotoResponse(BaseModel):
     username: str
     filename: str
     created_at: datetime
+    likes: int

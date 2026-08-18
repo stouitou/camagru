@@ -1,6 +1,5 @@
 import psycopg
 from fastapi import HTTPException
-from datetime import datetime
 import uuid
 from PIL import Image, UnidentifiedImageError
 from pathlib import Path
@@ -97,12 +96,13 @@ def show_photos(
     ) -> list[GalleryPhotoResponse]:
 
     with get_connection() as connection:
-        photos_to_show: list[tuple[str, str, datetime]] = get_gallery_photos(connection, page)
+        photos_to_show = get_gallery_photos(connection, page)
 
-    return [GalleryPhotoResponse(
-        username=photo[0],
-        filename=photo[1],
-        created_at=photo[2]
+        return [GalleryPhotoResponse(
+            username=photo[0],
+            filename=photo[1],
+            created_at=photo[2],
+            likes=photo[3]
     ) for photo in photos_to_show]
 
 def remove_photo(

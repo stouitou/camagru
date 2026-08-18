@@ -74,17 +74,25 @@ def get_photo(
 def get_gallery_photos(
         connection: psycopg.Connection,
         page: int
-    ) -> list[tuple[str, str, datetime]]:
+    ) -> list[tuple[str, str, datetime, int]]:
 
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT
                 users.username,
                 photos.filename,
-                photos.created_at
+                photos.created_at,
+                COUNT(likes.id) AS likes
             FROM photos
             JOIN users
                 ON photos.user_id = users.id
+            LEFT JOIN likes
+                ON photos.id = likes.photo_id
+            GROUP BY
+                photos.id,
+                users.username,
+                photos.filename,
+                photos.created_at
             ORDER BY
                 photos.created_at DESC,
                 photos.id DESC
@@ -95,7 +103,7 @@ def get_gallery_photos(
             PHOTOS_PER_PAGE,
             (page - 1) * PHOTOS_PER_PAGE
         ))
-        answer: list[tuple[str, str, datetime]] = cursor.fetchall()
+        answer: list[tuple[str, str, datetime, int]] = cursor.fetchall()
 
     return answer
 

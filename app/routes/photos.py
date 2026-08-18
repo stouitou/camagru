@@ -3,10 +3,25 @@ from fastapi import APIRouter, Depends, UploadFile, Query
 from app.schemas.users import UserResponse
 from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
 from app.services.photos import publish_photo, show_photos, remove_photo
+from app.services.likes import add_like, remove_like
 from app.dependencies.authentication import get_current_user
 
 
 router = APIRouter(prefix="/photos")
+
+@router.post("/{photo_id}/like")
+def like_a_photo(
+        current_user: Annotated[UserResponse, Depends(get_current_user)],
+        photo_id: int
+    ) -> PhotoResponse:
+
+    liked_photo = add_like(
+        current_user.id,
+        photo_id
+    )
+
+    return liked_photo
+
 
 @router.post("")
 def submit_photo(
@@ -27,6 +42,17 @@ def display_photos(
     ) -> list[GalleryPhotoResponse]:
 
     return show_photos(page)
+
+@router.delete("/like")
+def cancel_like_of_a_photo(
+        current_user: Annotated[UserResponse, Depends(get_current_user)],
+        photo_id: int
+    ) -> None:
+
+    remove_like(
+        current_user.id,
+        photo_id
+    )
 
 @router.delete("/{photo_id}")
 def delete_photo(
