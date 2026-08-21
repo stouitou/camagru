@@ -74,11 +74,12 @@ def get_photo(
 def get_gallery_photos(
         connection: psycopg.Connection,
         page: int
-    ) -> list[tuple[str, str, datetime, int]]:
+    ) -> list[tuple[int, str, str, datetime, int]]:
 
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT
+                photos.id,
                 users.username,
                 photos.filename,
                 photos.created_at,
@@ -103,7 +104,7 @@ def get_gallery_photos(
             PHOTOS_PER_PAGE,
             (page - 1) * PHOTOS_PER_PAGE
         ))
-        answer: list[tuple[str, str, datetime, int]] = cursor.fetchall()
+        answer: list[tuple[int, str, str, datetime, int]] = cursor.fetchall()
 
     return answer
 

@@ -9,7 +9,9 @@ from app.config import PHOTO_MAX_SIZE, PHOTO_MAX_WIDTH, PHOTO_MAX_HEIGHT, UPLOAD
 from app.errors import FILE_TOO_BIG, WRONG_FILE_FORMAT, CORRUPTED_FILE, PHOTO_ERROR, PHOTO_NOT_FOUND
 from app.database.connection import get_connection
 from app.repositories.photos import insert_photo, get_gallery_photos, get_photo, delete_photo_from_database
+from app.repositories.comments import get_comments_by_photo_id
 from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
+from app.schemas.comments import CommentResponse
 
 
 def publish_photo(
@@ -96,14 +98,37 @@ def show_photos(
     ) -> list[GalleryPhotoResponse]:
 
     with get_connection() as connection:
-        photos_to_show = get_gallery_photos(connection, page)
+        photos_to_show = get_gallery_photos(
+            connection,
+            page
+        )
+        photos = []
+        for photo in photos_to_show:
+            comments_to_show = get_comments_by_photo_id(
+                connection,
+                photo[0]
+            )
+            comments = [
+                CommentResponse(
+                    id=comment[0],
+                    photo_id=comment[1],
+                    username=comment[2],
+                    content=comment[3],
+                    created_at=comment[4]
+                )
+                for comment in comments_to_show
+            ]
+            photos.append(
+                GalleryPhotoResponse(
+                    username=photo[1],
+                    filename=photo[2],
+                    created_at=photo[3],
+                    likes=photo[4],
+                    comments=comments
+                )
+            )
 
-        return [GalleryPhotoResponse(
-            username=photo[0],
-            filename=photo[1],
-            created_at=photo[2],
-            likes=photo[3]
-    ) for photo in photos_to_show]
+        return photos
 
 def remove_photo(
         photo_id: int,

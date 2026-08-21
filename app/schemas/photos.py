@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
+from app.schemas.comments import CommentResponse
 
 
 class   PhotoResponse(BaseModel):
@@ -13,3 +14,4 @@ class   GalleryPhotoResponse(BaseModel):
     filename: str
     created_at: datetime
     likes: int
+    comments: list[CommentResponse]

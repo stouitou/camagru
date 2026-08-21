@@ -1,0 +1,54 @@
+import psycopg
+from datetime import datetime
+
+def insert_comment(
+        connection: psycopg.Connection,
+        user_id: int,
+        photo_id: int,
+        content: str
+    ) -> None:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            INSERT INTO comments (
+                user_id,
+                photo_id,
+                content
+            )
+            VALUES (
+                %s,
+                %s,
+                %s
+            )
+        ;""",
+        (
+            user_id,
+            photo_id,
+            content
+        ))
+
+def get_comments_by_photo_id(
+        connection: psycopg.Connection,
+        photo_id: int
+    ) -> list[tuple[int, int, str, str, datetime]]:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                comments.id,
+                comments.photo_id,
+                users.username,
+                comments.content,
+                comments.created_at
+            FROM comments
+            JOIN users
+                ON comments.user_id = users.id
+            WHERE comments.photo_id = %s
+            ORDER BY comments.created_at ASC
+        ;""",
+        (
+            photo_id,
+        ))
+        answer: list[tuple[int, int, str, str, datetime]] = cursor.fetchall()
+
+    return answer

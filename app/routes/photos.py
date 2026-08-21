@@ -2,8 +2,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, UploadFile, Query
 from app.schemas.users import UserResponse
 from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
+from app.schemas.comments import CommentCreate
 from app.services.photos import publish_photo, show_photos, remove_photo
 from app.services.likes import add_like, remove_like
+from app.services.comments import add_comment
 from app.dependencies.authentication import get_current_user
 
 
@@ -22,6 +24,20 @@ def like_a_photo(
 
     return liked_photo
 
+@router.post("/{photo_id}/comment")
+def comment_a_photo(
+        current_user: Annotated[UserResponse, Depends(get_current_user)],
+        photo_id: int,
+        comment: CommentCreate
+    ) -> PhotoResponse:
+
+    commented_photo = add_comment(
+        current_user.id,
+        photo_id,
+        comment.content
+    )
+
+    return commented_photo
 
 @router.post("")
 def submit_photo(
