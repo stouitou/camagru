@@ -31,6 +31,7 @@ def test_comment_creation_success(
 
     photo = response.json()
     photo_filename = photo["filename"]
+    photo_id = photo["id"]
 
     gallery = get_photos_for_gallery_visualisation_for_tests()
     assert gallery.status_code == 200
@@ -65,5 +66,5 @@ def test_comment_creation_success(
 
     assert len(commented_photo["comments"]) == 1
     assert commented_photo["comments"][0]["username"] == user_username
-    assert commented_photo["comments"][0]["photo_id"] == commented_photo["id"]
+    assert commented_photo["comments"][0]["photo_id"] == photo_id
     assert commented_photo["comments"][0]["content"] == comment_content
