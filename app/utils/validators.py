@@ -1,13 +1,15 @@
 from email_validator import validate_email, EmailNotValidError
-
+from app.errors import \
+    USERNAME_WRONG_LENGTH, \
+    USERNAME_FORBIDDEN_CHARACTER
 
 def validate_user_username(value: str) -> str:
 
     if len(value) < 2 or len(value) > 50:
-        raise ValueError("Username must be between 2 and 50 characters long.")
+        raise ValueError(USERNAME_WRONG_LENGTH)
     for c in value:
         if not (c.isalnum() or c == "-" or c == "_"):
-            raise ValueError("Username may only contain letters, digits, \"-\" and \"_\".")
+            raise ValueError(USERNAME_FORBIDDEN_CHARACTER)
     if (value[0] == '-' or value[0] == '_') \
         or (value[-1] == '-' or value[-1] == '_'):
         raise ValueError("Username cannot start or end with \"-\" or \"_\".")

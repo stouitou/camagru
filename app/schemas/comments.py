@@ -1,13 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 
 class   CommentCreate(BaseModel):
-    content: str
+    content: str = Field(min_length=1)
 
 class   CommentResponse(BaseModel):
     id: int
-    username: str
+    username: str | None = None
     photo_id: int
     content: str
     created_at: datetime

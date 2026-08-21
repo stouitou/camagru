@@ -6,7 +6,8 @@ from app.errors import \
     USERNAME_UNCHANGED, \
     EMAIL_UNCHANGED, \
     CREDENTIALS_INVALID, \
-    AUTHENTICATION_REQUIRED
+    AUTHENTICATION_REQUIRED, \
+    USERNAME_WRONG_LENGTH
 from tests.helpers import \
     client, \
     create_authenticated_user_for_tests, \
@@ -379,7 +380,7 @@ def test_user_profile_update_bad_username(
     )
     body = response.json()
     assert response.status_code == 422
-    assert "Username must be between 2 and 50 characters long" in body["detail"][0]["msg"]
+    assert USERNAME_WRONG_LENGTH in body["detail"][0]["msg"]
 
 def test_user_profile_update_bad_email(
     ) -> None:

@@ -99,8 +99,8 @@ def test_comment_creation_non_existing_photo(
 def test_comment_creation_invalid_token(
     ) -> None:
 
-    user_username: str = "claire"
-    user_email: str = "claire@gmail.com"
+    user_username: str = "muriel"
+    user_email: str = "muriel@gmail.com"
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
@@ -167,7 +167,7 @@ def test_comment_creation_empty_content(
             "content": comment_content
         }
     )
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 def test_comment_creation_two_comments(
     ) -> None:

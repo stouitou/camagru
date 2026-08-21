@@ -1,3 +1,7 @@
+# Pydantic
+USERNAME_WRONG_LENGTH = "Username must be between 2 and 50 characters long"
+USERNAME_FORBIDDEN_CHARACTER = "Username may only contain letters, digits, \"-\" and \"_\"."
+
 # User
 USER_NOT_FOUND = "User does not exist."
 USER_ALREADY_EXISTS = "User already exists."

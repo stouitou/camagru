@@ -1,5 +1,8 @@
 from app.errors import USER_ALREADY_EXISTS
 from tests.helpers import submit_user_for_tests
+from app.errors import \
+    USERNAME_WRONG_LENGTH, \
+    USERNAME_FORBIDDEN_CHARACTER
 
 
 def test_user_creation_success(
@@ -7,70 +10,84 @@ def test_user_creation_success(
 
     user_username: str = "sarah"
     user_email: str = "sarah@gmail.com"
-    user_password: str = "String123#"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 200
-    assert body["username"] == user_username
-    assert "id" in body
-    assert "created_at" in body
+    assert user["username"] == user_username
+    assert "id" in user
+    assert "created_at" in user
 
 def test_user_creation_duplication(
     ) -> None:
 
-    user_username1: str = "chloe"
-    user_password1: str = "secreT456!"
-    user_username2: str = "kloe"
-    user_password2: str = "secreT456789!"
-    user_email: str = "chloe@gmail.com"
+    user1_username: str = "sarah"
+    user1_password: str = "My-Secret-P4ssword"
+    user2_username: str = "sara"
+    user2_password: str = "mY_secreT_passw0rD"
+    users_email: str = "sarah@gmail.com"
 
-    submit_user_for_tests(user_username1, user_email, user_password1)
-    response = submit_user_for_tests(user_username2, user_email, user_password2)
-    body = response.json()
-
+    submit_user_for_tests(
+        user1_username,
+        users_email,
+        user1_password
+    )
+    response = submit_user_for_tests(
+        user2_username,
+        users_email,
+        user2_password
+    )
+    user2 = response.json()
     assert response.status_code == 409
-    assert body["detail"] == USER_ALREADY_EXISTS
+    assert user2["detail"] == USER_ALREADY_EXISTS
 
 def test_user_creation_bad_username_too_short(
     ) -> None:
 
-    user_username: str = "f"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "s"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
     response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    user = response.json()
     assert response.status_code == 422
-    assert "Username must be between 2 and 50 characters long" in body["detail"][0]["msg"]
+    assert USERNAME_WRONG_LENGTH in user["detail"][0]["msg"]
 
 def test_user_creation_bad_username_too_long(
     ) -> None:
 
-    user_username: str = "fannyfannyfannyfannyfannyfannyfannyfannyfannyfannyfannyfanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "sarahsarahsarahsarahsarahsarahsarahsarahsarahsarahsarahsarahsarahsarahsarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Username must be between 2 and 50 characters long" in body["detail"][0]["msg"]
+    assert USERNAME_WRONG_LENGTH in user["detail"][0]["msg"]
 
 def test_user_creation_bad_username_forbidden_character(
     ) -> None:
 
-    user_username: str = "fanny@home"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "secRet789+"
-
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    user_username: str = "sarah@home"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Username may only contain letters, digits, \"-\" and \"_\"." in body["detail"][0]["msg"]
+    assert USERNAME_FORBIDDEN_CHARACTER in user["detail"][0]["msg"]
 
 def test_user_creation_bad_username_starts_with_forbidden_character(
     ) -> None:

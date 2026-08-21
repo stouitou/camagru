@@ -30,7 +30,7 @@ def insert_comment(
 def get_comments_by_photo_id(
         connection: psycopg.Connection,
         photo_id: int
-    ) -> list[tuple[int, int, str, str, datetime]]:
+    ) -> list[tuple[int, int, str | None, str, datetime]]:
 
     with connection.cursor() as cursor:
         cursor.execute("""
@@ -41,7 +41,7 @@ def get_comments_by_photo_id(
                 comments.content,
                 comments.created_at
             FROM comments
-            JOIN users
+            LEFT JOIN users
                 ON comments.user_id = users.id
             WHERE comments.photo_id = %s
             ORDER BY comments.created_at ASC
@@ -49,6 +49,6 @@ def get_comments_by_photo_id(
         (
             photo_id,
         ))
-        answer: list[tuple[int, int, str, str, datetime]] = cursor.fetchall()
+        answer: list[tuple[int, int, str | None, str, datetime]] = cursor.fetchall()
 
     return answer

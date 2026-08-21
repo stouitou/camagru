@@ -23,11 +23,6 @@ def add_comment(
                 detail=PHOTO_NOT_FOUND
             )
 
-        if content == "" or content.isspace():
-            raise HTTPException(
-                status_code=400,
-            )
-
         insert_comment(
             connection,
             user_id,
