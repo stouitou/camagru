@@ -120,6 +120,7 @@ def show_photos(
             ]
             photos.append(
                 GalleryPhotoResponse(
+                    id=photo[0],
                     username=photo[1],
                     filename=photo[2],
                     created_at=photo[3],

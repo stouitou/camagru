@@ -10,6 +10,7 @@ class   PhotoResponse(BaseModel):
     created_at: datetime
 
 class   GalleryPhotoResponse(BaseModel):
+    id: int
     username: str
     filename: str
     created_at: datetime

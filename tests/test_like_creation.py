@@ -191,11 +191,33 @@ def test_like_creation_non_existing_photo(
 
     assert response.status_code == 404
 
-def test_like_creation_unauthenticated(
+def test_like_creation_invalid_token(
     ) -> None:
 
-    response = client.post(
-        url="/photos/1/like"
-    )
+    user_username: str = "claire"
+    user_email: str = "claire@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
+    file_name: str = "test_png_success.png"
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    assert response.status_code == 200
+
+    photo = response.json()
+    response = client.post(
+        url=f"/photos/{photo["id"]}/like"
+    )
     assert response.status_code == 401

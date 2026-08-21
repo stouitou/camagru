@@ -68,3 +68,241 @@ def test_comment_creation_success(
     assert commented_photo["comments"][0]["username"] == user_username
     assert commented_photo["comments"][0]["photo_id"] == photo_id
     assert commented_photo["comments"][0]["content"] == comment_content
+
+def test_comment_creation_non_existing_photo(
+    ) -> None:
+
+    user_username: str = "michel"
+    user_email: str = "michel@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+
+    comment_content: str = "This photo does not exist."
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    response = client.post(
+        url="/photos/999999/comment",
+        headers={
+            "Authorization": f"Bearer {user['user_authentication_token']}"
+        },
+        json={
+            "content": comment_content
+        }
+    )
+    assert response.status_code == 404
+
+def test_comment_creation_invalid_token(
+    ) -> None:
+
+    user_username: str = "claire"
+    user_email: str = "claire@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+
+    file_name: str = "test_png_success.png"
+    comment_content: str = "This should not work."
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    assert response.status_code == 200
+
+    photo = response.json()
+    response = client.post(
+        url=f"/photos/{photo['id']}/comment",
+        json={
+            "content": comment_content
+        }
+    )
+    assert response.status_code == 401
+
+def test_comment_creation_empty_content(
+    ) -> None:
+
+    user_username: str = "lucas"
+    user_email: str = "lucas@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+
+    file_name: str = "test_png_success.png"
+    comment_content: str = ""
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    assert response.status_code == 200
+
+    photo = response.json()
+    response = client.post(
+        url=f"/photos/{photo['id']}/comment",
+        headers={
+            "Authorization": f"Bearer {user['user_authentication_token']}"
+        },
+        json={
+            "content": comment_content
+        }
+    )
+    assert response.status_code == 400
+
+def test_comment_creation_two_comments(
+    ) -> None:
+
+    user_username: str = "sophie"
+    user_email: str = "sophie@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+
+    file_name: str = "test_png_success.png"
+    comment_content: list[str] = [
+        "First comment!",
+        "Second comment!"
+    ]
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+
+    assert response.status_code == 200
+
+    photo = response.json()
+    photo_id = photo["id"]
+    for content in comment_content:
+        response = client.post(
+            url=f"/photos/{photo['id']}/comment",
+            headers={
+                "Authorization": f"Bearer {user['user_authentication_token']}"
+            },
+            json={
+                "content": content
+            }
+        )
+        assert response.status_code == 200
+
+    gallery = get_photos_for_gallery_visualisation_for_tests()
+    assert gallery.status_code == 200
+
+    body = gallery.json()
+    commented_photo = next(
+        photo
+        for photo in body
+        if photo_id == photo["id"]
+    )
+    assert len(commented_photo["comments"]) == 2
+    assert commented_photo["comments"][0]["content"] == comment_content[0]
+    assert commented_photo["comments"][1]["content"] == comment_content[1]
+
+def test_comments_are_separated_between_photos(
+    ) -> None:
+
+    user_username: str = "antoine"
+    user_email: str = "antoine@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+
+    file_name: str = "test_png_success.png"
+    comment_content: list[str] = [
+        "Comment on photo 1.",
+        "Comment on photo 2."
+    ]
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    assert response.status_code == 200
+
+    photo_1 = response.json()
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    assert response.status_code == 200
+
+    photo_2 = response.json()
+    response = client.post(
+        url=f"/photos/{photo_1['id']}/comment",
+        headers={
+            "Authorization": f"Bearer {user['user_authentication_token']}"
+        },
+        json={
+            "content": comment_content[0]
+        }
+    )
+    assert response.status_code == 200
+
+    response = client.post(
+        url=f"/photos/{photo_2['id']}/comment",
+        headers={
+            "Authorization": f"Bearer {user['user_authentication_token']}"
+        },
+        json={
+            "content": comment_content[1]
+        }
+    )
+    assert response.status_code == 200
+
+    gallery = get_photos_for_gallery_visualisation_for_tests()
+    assert gallery.status_code == 200
+
+    body = gallery.json()
+    photo_1_in_gallery = next(
+        photo
+        for photo in body
+        if photo["id"] == photo_1["id"]
+    )
+    photo_2_in_gallery = next(
+        photo
+        for photo in body
+        if photo["id"] == photo_2["id"]
+    )
+    assert len(photo_1_in_gallery["comments"]) == 1
+    assert photo_1_in_gallery["comments"][0]["content"] == comment_content[0]
+    assert len(photo_2_in_gallery["comments"]) == 1
+    assert photo_2_in_gallery["comments"][0]["content"] == comment_content[1]
