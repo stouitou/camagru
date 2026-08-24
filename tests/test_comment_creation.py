@@ -44,7 +44,7 @@ def test_comment_creation_success(
     assert photo_in_gallery["comments"] == []
 
     response = client.post(
-        url=f"/photos/{photo["id"]}/comment",
+        url=f"/photos/{photo["id"]}/comments",
         headers={
             "Authorization": f"Bearer {user["user_authentication_token"]}"
         },
@@ -86,7 +86,7 @@ def test_comment_creation_non_existing_photo(
     assert user is not None
 
     response = client.post(
-        url="/photos/999999/comment",
+        url="/photos/999999/comments",
         headers={
             "Authorization": f"Bearer {user['user_authentication_token']}"
         },
@@ -124,7 +124,7 @@ def test_comment_creation_invalid_token(
 
     photo = response.json()
     response = client.post(
-        url=f"/photos/{photo['id']}/comment",
+        url=f"/photos/{photo['id']}/comments",
         json={
             "content": comment_content
         }
@@ -159,7 +159,7 @@ def test_comment_creation_empty_content(
 
     photo = response.json()
     response = client.post(
-        url=f"/photos/{photo['id']}/comment",
+        url=f"/photos/{photo['id']}/comments",
         headers={
             "Authorization": f"Bearer {user['user_authentication_token']}"
         },
@@ -203,7 +203,7 @@ def test_comment_creation_two_comments(
     photo_id = photo["id"]
     for content in comment_content:
         response = client.post(
-            url=f"/photos/{photo['id']}/comment",
+            url=f"/photos/{photo['id']}/comments",
             headers={
                 "Authorization": f"Bearer {user['user_authentication_token']}"
             },
@@ -223,8 +223,8 @@ def test_comment_creation_two_comments(
         if photo_id == photo["id"]
     )
     assert len(commented_photo["comments"]) == 2
-    assert commented_photo["comments"][0]["content"] == comment_content[0]
-    assert commented_photo["comments"][1]["content"] == comment_content[1]
+    assert commented_photo["comments"][0]["content"] == comment_content[1]
+    assert commented_photo["comments"][1]["content"] == comment_content[0]
 
 def test_comments_are_separated_between_photos(
     ) -> None:
@@ -267,7 +267,7 @@ def test_comments_are_separated_between_photos(
 
     photo_2 = response.json()
     response = client.post(
-        url=f"/photos/{photo_1['id']}/comment",
+        url=f"/photos/{photo_1['id']}/comments",
         headers={
             "Authorization": f"Bearer {user['user_authentication_token']}"
         },
@@ -278,7 +278,7 @@ def test_comments_are_separated_between_photos(
     assert response.status_code == 200
 
     response = client.post(
-        url=f"/photos/{photo_2['id']}/comment",
+        url=f"/photos/{photo_2['id']}/comments",
         headers={
             "Authorization": f"Bearer {user['user_authentication_token']}"
         },

@@ -1,8 +1,9 @@
 from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.repositories.comments import insert_comment
+from app.repositories.comments import insert_comment, get_comments_by_photo_id
 from app.repositories.photos import get_photo
 from app.schemas.photos import PhotoResponse
+from app.schemas.comments import CommentResponse
 from app.errors import PHOTO_NOT_FOUND
 
 
@@ -36,3 +37,35 @@ def add_comment(
             filename=photo["filename"],
             created_at=photo["created_at"],
         )
+
+def show_comments(
+        photo_id: int
+    ) -> list[CommentResponse]:
+
+    with get_connection() as connection:
+        photo = get_photo(
+            connection,
+            photo_id
+        )
+        if photo is None:
+            raise HTTPException(
+                status_code=404,
+                detail=PHOTO_NOT_FOUND
+            )
+
+    with get_connection() as connection:
+        comments_to_show = get_comments_by_photo_id(
+            connection,
+            photo_id
+        )
+
+    return [
+        CommentResponse(
+            id=comment[0],
+            photo_id=comment[1],
+            username=comment[2],
+            content=comment[3],
+            created_at=comment[4]
+        )
+        for comment in comments_to_show
+    ]

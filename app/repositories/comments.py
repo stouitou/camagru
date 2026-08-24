@@ -44,7 +44,9 @@ def get_comments_by_photo_id(
             LEFT JOIN users
                 ON comments.user_id = users.id
             WHERE comments.photo_id = %s
-            ORDER BY comments.created_at ASC
+            ORDER BY
+                comments.created_at DESC,
+                comments.id DESC
         ;""",
         (
             photo_id,
