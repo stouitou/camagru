@@ -2,18 +2,25 @@
 
 Backend implementation of Camagru, a photo sharing web application developed as part of the 42 curriculum.
 
-## Status
+## Current status
 
 Implemented:
-- User registration and email verification
-- JWT authentication
+
+- User registration and authentication
+- Email verification
+- Password reset
 - User profile management
 - Photo upload and deletion
-- Paginated photo gallery
-- Likes and unlike
+- Public photo gallery with pagination
+- Likes
+- Comments
+- Comment deletion
 
 In progress:
-- Comments
+
+- Email notifications
+- Photo editing and image overlays
+- Frontend
 
 ## Architecture
 
@@ -67,6 +74,7 @@ Tests cover users, authentication, photos, gallery, and likes.
 - FastAPI
 - PostgreSQL 17
 - Psycopg 3
+- Pydantic
 - PyJWT
 - Passlib
 - Pytest
