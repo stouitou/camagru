@@ -1,6 +1,11 @@
 # Pydantic
 USERNAME_WRONG_LENGTH = "Username must be between 2 and 50 characters long"
 USERNAME_FORBIDDEN_CHARACTER = "Username may only contain letters, digits, \"-\" and \"_\"."
+USERNAME_FORBIDDEN_CHARACTER_AT_START_OR_END = "Username cannot start or end with \"-\" or \"_\"."
+EMAIL_BAD_FORMAT = "Bad email format."
+PASSWORD_BAD_LENGTH = "Password must be between 8 and 255 characters long."
+PASSWORD_BAD_FORMAT = "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character."
+PASSWORD_NON_PRINTABLE_CHARACTER = "Password can only contain printable characters."
 
 # User
 USER_NOT_FOUND = "User does not exist."

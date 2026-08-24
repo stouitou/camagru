@@ -1,8 +1,13 @@
-from app.errors import USER_ALREADY_EXISTS
 from tests.helpers import submit_user_for_tests
 from app.errors import \
+    USER_ALREADY_EXISTS, \
     USERNAME_WRONG_LENGTH, \
-    USERNAME_FORBIDDEN_CHARACTER
+    USERNAME_FORBIDDEN_CHARACTER, \
+    USERNAME_FORBIDDEN_CHARACTER_AT_START_OR_END, \
+    EMAIL_BAD_FORMAT, \
+    PASSWORD_BAD_LENGTH, \
+    PASSWORD_BAD_FORMAT, \
+    PASSWORD_NON_PRINTABLE_CHARACTER
 
 
 def test_user_creation_success(
@@ -92,165 +97,204 @@ def test_user_creation_bad_username_forbidden_character(
 def test_user_creation_bad_username_starts_with_forbidden_character(
     ) -> None:
 
-    user_username: str = "_fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "_sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Username cannot start or end with \"-\" or \"_\"." in body["detail"][0]["msg"]
+    assert USERNAME_FORBIDDEN_CHARACTER_AT_START_OR_END in user["detail"][0]["msg"]
 
 def test_user_creation_bad_username_ends_with_forbidden_character(
     ) -> None:
 
-    user_username: str = "fanny-"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "sarah-"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Username cannot start or end with \"-\" or \"_\"." in body["detail"][0]["msg"]
+    assert USERNAME_FORBIDDEN_CHARACTER_AT_START_OR_END in user["detail"][0]["msg"]
 
 def test_user_creation_bad_email_no_at(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fannyhotmail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "sarah"
+    user_email: str = "sarahgmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Bad email format." in body["detail"][0]["msg"]
+    assert EMAIL_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_email_too_many_at(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@hot@mail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "sarah"
+    user_email: str = "sarah@g@mail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Bad email format." in body["detail"][0]["msg"]
+    assert EMAIL_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_email_consecutive_dots(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fan..ny@hotmail.com"
-    user_password: str = "secRet789+"
+    user_username: str = "sarah"
+    user_email: str = "sar..ah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Bad email format." in body["detail"][0]["msg"]
+    assert EMAIL_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_email_empty(
     ) -> None:
 
-    user_username: str = "fanny"
+    user_username: str = "sarah"
     user_email: str = ""
-    user_password: str = "secRet789+"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Bad email format." in body["detail"][0]["msg"]
+    assert EMAIL_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_password_too_short(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "eIght-1"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "Sh0rt-"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Password must be between 8 and 255 characters long." in body["detail"][0]["msg"]
+    assert PASSWORD_BAD_LENGTH in user["detail"][0]["msg"]
 
 def test_user_creation_bad_password_no_uppercase_letter(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "eight-1a"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "no-upperc4se"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character." in body["detail"][0]["msg"]
+    assert PASSWORD_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_password_no_lowercase_letter(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "EIGHT-1A"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "NO-LOWERC4ASE"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character." in body["detail"][0]["msg"]
+    assert PASSWORD_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_password_no_digit(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "EIGHT-aA"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "No-digit"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character." in body["detail"][0]["msg"]
+    assert PASSWORD_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_password_no_special_character(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "EIGHT8aA"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "NoSpecialCh4r4cter"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character." in body["detail"][0]["msg"]
+    assert PASSWORD_BAD_FORMAT in user["detail"][0]["msg"]
 
 def test_user_creation_bad_password_non_printable_character(
     ) -> None:
 
-    user_username: str = "fanny"
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "\nEIGHT8*aA"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "\nNo-Print4ble-Character"
 
-    response = submit_user_for_tests(user_username, user_email, user_password)
-    body = response.json()
-
+    response = submit_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    user = response.json()
     assert response.status_code == 422
-    assert "Password can only contain printable characters." in body["detail"][0]["msg"]
+    assert PASSWORD_NON_PRINTABLE_CHARACTER in user["detail"][0]["msg"]
 
 def test_user_creation_missing_field(
     ) -> None:
 
-    user_email: str = "fanny@gmail.com"
-    user_password: str = "\nEIGHT8*aA"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    response = submit_user_for_tests(None, user_email, user_password)
-
+    response = submit_user_for_tests(
+        None,
+        user_email,
+        user_password
+    )
     assert response.status_code == 422

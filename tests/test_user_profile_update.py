@@ -1,13 +1,3 @@
-from app.errors import \
-    USER_ALREADY_EXISTS, \
-    USERNAME_ALREADY_EXISTS, \
-    AUTHENTICATION_FAILED, \
-    NOTHING_TO_UPDATE, \
-    USERNAME_UNCHANGED, \
-    EMAIL_UNCHANGED, \
-    CREDENTIALS_INVALID, \
-    AUTHENTICATION_REQUIRED, \
-    USERNAME_WRONG_LENGTH
 from tests.helpers import \
     client, \
     create_authenticated_user_for_tests, \
@@ -19,6 +9,18 @@ from tests.helpers import \
     get_user_email_for_tests, \
     update_user_profile_for_tests, \
     get_user_verification_tokens_for_tests
+from app.errors import \
+    USER_ALREADY_EXISTS, \
+    USERNAME_ALREADY_EXISTS, \
+    AUTHENTICATION_FAILED, \
+    NOTHING_TO_UPDATE, \
+    USERNAME_UNCHANGED, \
+    EMAIL_UNCHANGED, \
+    CREDENTIALS_INVALID, \
+    AUTHENTICATION_REQUIRED, \
+    USERNAME_WRONG_LENGTH, \
+    EMAIL_BAD_FORMAT, \
+    PASSWORD_BAD_LENGTH
 
 
 def test_user_profile_update_all_success(
@@ -405,7 +407,7 @@ def test_user_profile_update_bad_email(
     )
     body = response.json()
     assert response.status_code == 422
-    assert "Bad email format." in body["detail"][0]["msg"]
+    assert EMAIL_BAD_FORMAT in body["detail"][0]["msg"]
 
 def test_user_profile_update_bad_password(
     ) -> None:
@@ -430,7 +432,7 @@ def test_user_profile_update_bad_password(
     )
     body = response.json()
     assert response.status_code == 422
-    assert "Password must be between 8 and 255 characters long." in body["detail"][0]["msg"]
+    assert PASSWORD_BAD_LENGTH in body["detail"][0]["msg"]
 
 def test_user_profile_update_invalid_token(
     ) -> None:
