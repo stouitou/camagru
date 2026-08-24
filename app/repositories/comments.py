@@ -54,3 +54,37 @@ def get_comments_by_photo_id(
         answer: list[tuple[int, int, str | None, str, datetime]] = cursor.fetchall()
 
     return answer
+
+def get_comment(
+        connection: psycopg.Connection,
+        comment_id: int
+    ) -> tuple[int, int | None] | None:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                comments.id,
+                comments.user_id
+            FROM comments
+            WHERE comments.id = %s
+        ;""",
+        (
+            comment_id,
+        ))
+        answer: tuple[int, int | None] | None = cursor.fetchone()
+
+    return answer
+
+def delete_comment(
+        connection: psycopg.Connection,
+        comment_id: int
+    ) -> None:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            DELETE FROM comments
+            WHERE id = %s
+        ;""",
+        (
+            comment_id,
+        ))

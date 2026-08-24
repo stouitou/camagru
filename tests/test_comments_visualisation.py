@@ -151,6 +151,7 @@ def test_comments_visualisation_deleted_user() -> None:
     user1_username: str = "sarah"
     user1_email: str = "sarah@gmail.com"
     user1_password: str = "My-Secret-P4ssword"
+
     user2_username: str = "chloe"
     user2_email: str = "chloe@gmail.com"
     user2_password: str = "mY_secreT_passw0rD"
