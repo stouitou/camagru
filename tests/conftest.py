@@ -18,3 +18,11 @@ def clear_database(
                     users
                 RESTART IDENTITY CASCADE
             ;""")
+
+@pytest.fixture()
+def no_email_notifications(monkeypatch):
+
+    monkeypatch.setattr(
+        "app.services.comments.send_comment_notification",
+        lambda recipient, username: None
+    )

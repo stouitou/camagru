@@ -3,12 +3,12 @@ from tests.helpers import client, post_photo_for_tests, create_authenticated_use
 
 IMAGE_DIR = "tests/photo_publication_images/"
 
-def test_comment_creation_success(
+def test_comment_creation_with_email_notification_success(
     ) -> None:
 
-    user_username: str = "elisabeth"
-    user_email: str = "elisabeth@gmail.com"
-    user_password: str = "My-Secret-P4ssword"
+    user_username: str = "chloe"
+    user_email: str = "chloe@gmail.com"
+    user_password: str = "mY_secreT_passw0rD"
 
     file_name: str = "test_png_success.png"
     comment_content: str = "Beautiful picture!"
@@ -63,13 +63,75 @@ def test_comment_creation_success(
         for photo in body
         if photo["filename"] == photo_filename
     )
-
     assert len(commented_photo["comments"]) == 1
     assert commented_photo["comments"][0]["username"] == user_username
     assert commented_photo["comments"][0]["photo_id"] == photo_id
     assert commented_photo["comments"][0]["content"] == comment_content
 
+def test_comment_creation_without_notification_by_email_success(
+    ) -> None:
+
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+
+    file_name: str = "test_png_success.png"
+    comment_content: str = "Beautiful picture!"
+
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
+    )
+    assert user is not None
+
+    with open(f"{IMAGE_DIR}{file_name}", "rb") as file:
+        response = post_photo_for_tests(
+            file,
+            file_name,
+            "image/png",
+            str(user["user_authentication_token"])
+        )
+    assert response.status_code == 200
+
+    photo = response.json()
+    photo_filename = photo["filename"]
+
+    response = client.patch(
+        url="/users/me/notifications",
+        headers={
+            "Authorization": f"Bearer {user['user_authentication_token']}"
+        },
+        json={
+            "enabled": False
+        }
+    )
+    assert response.status_code == 200
+
+    response = client.post(
+        url=f"/photos/{photo["id"]}/comments",
+        headers={
+            "Authorization": f"Bearer {user["user_authentication_token"]}"
+        },
+        json={
+            "content": comment_content
+        }
+    )
+    assert response.status_code == 200
+
+    gallery = get_photos_for_gallery_visualisation_for_tests()
+    assert gallery.status_code == 200
+
+    body = gallery.json()
+    commented_photo = next(
+        photo
+        for photo in body
+        if photo["filename"] == photo_filename
+    )
+    assert len(commented_photo["comments"]) == 1
+
 def test_comment_creation_non_existing_photo(
+        no_email_notifications
     ) -> None:
 
     user_username: str = "michel"
@@ -97,6 +159,7 @@ def test_comment_creation_non_existing_photo(
     assert response.status_code == 404
 
 def test_comment_creation_invalid_token(
+        no_email_notifications
     ) -> None:
 
     user_username: str = "muriel"
@@ -132,6 +195,7 @@ def test_comment_creation_invalid_token(
     assert response.status_code == 401
 
 def test_comment_creation_empty_content(
+        no_email_notifications
     ) -> None:
 
     user_username: str = "lucas"
@@ -170,6 +234,7 @@ def test_comment_creation_empty_content(
     assert response.status_code == 422
 
 def test_comment_creation_two_comments(
+        no_email_notifications
     ) -> None:
 
     user_username: str = "sophie"
@@ -227,6 +292,7 @@ def test_comment_creation_two_comments(
     assert commented_photo["comments"][1]["content"] == comment_content[0]
 
 def test_comments_are_separated_between_photos(
+        no_email_notifications
     ) -> None:
 
     user_username: str = "antoine"

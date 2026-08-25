@@ -1,10 +1,13 @@
 from fastapi import HTTPException
 from app.database.connection import get_connection
+from app.repositories.notifications import get_notifications_preference_status
 from app.repositories.comments import insert_comment, get_comments_by_photo_id, get_comment, delete_comment
 from app.repositories.photos import get_photo
+from app.repositories.users import get_email_by_user_id, get_username_by_user_id
 from app.schemas.photos import PhotoResponse
 from app.schemas.comments import CommentResponse
 from app.errors import PHOTO_NOT_FOUND, COMMENT_NOT_FOUND
+from app.utils.email import send_comment_notification
 
 
 def add_comment(
@@ -30,6 +33,11 @@ def add_comment(
             photo_id,
             content
         )
+
+        if get_notifications_preference_status(connection, photo["user_id"]):
+            recipient_email = get_email_by_user_id(connection, photo["user_id"])
+            comment_sender_username = get_username_by_user_id(connection, user_id)
+            send_comment_notification(recipient_email, comment_sender_username)
 
         return PhotoResponse(
             id=photo["id"],

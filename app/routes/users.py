@@ -1,7 +1,9 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends
 from app.schemas.users import UserCreate, UserUpdate, UserResponse, PublicUserResponse
+from app.schemas.notifications import NotificationPreference
 from app.services.users import create_user, find_user, update_user, remove_user
+from app.services.notifications import update_notifications_preference
 from app.dependencies.authentication import get_current_user
 
 
@@ -43,6 +45,17 @@ def update_profile(
     user = update_user(current_user.id, user_new_information)
 
     return user
+
+@router.patch("/me/notifications")
+def update_notifications(
+        current_user: Annotated[UserResponse, Depends(get_current_user)],
+        preference: NotificationPreference
+    ) -> None:
+
+    update_notifications_preference(
+        current_user.id,
+        preference.enabled
+    )
 
 @router.delete("/me")
 def delete_account(

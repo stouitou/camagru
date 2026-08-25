@@ -294,3 +294,36 @@ def get_photos_for_gallery_visualisation_for_tests(
     )
 
     return response
+
+def get_user_by_id_for_tests(
+        user_id: int
+    ) -> dict[str, int | str | bool]:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT
+                    id,
+                    username,
+                    email,
+                    is_verified,
+                    notifications_enabled
+                FROM users
+                WHERE id = %s
+            ;""",
+            (
+                user_id,
+            ))
+
+            user: tuple[int, str, str, bool, bool] | None = cursor.fetchone()
+
+    if user is None:
+        return None
+
+    return {
+        "id": user[0],
+        "username": user[1],
+        "email": user[2],
+        "is_verified": user[3],
+        "notifications_enabled": user[4]
+    }
