@@ -70,6 +70,34 @@ def get_user(
         "created_at": answer[2]
     }
 
+def get_user_by_email(
+        connection: psycopg.Connection,
+        user_email: str
+    ) -> dict[str, int | str | datetime] | None:
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                id,
+                username,
+                created_at
+            FROM users
+            WHERE email = %s
+        ;""",
+        (
+            user_email,
+        ))
+        answer: tuple[int, str, datetime] | None = cursor.fetchone()
+
+    if answer is None:
+        return None
+
+    return {
+        "id": answer[0],
+        "username": answer[1],
+        "created_at": answer[2]
+    }
+
 def get_username_by_user_id(
         connection: psycopg.Connection,
         user_id: int,

@@ -327,3 +327,24 @@ def get_user_by_id_for_tests(
         "is_verified": user[3],
         "notifications_enabled": user[4]
     }
+
+def get_reset_token_for_tests(
+        user_id: int
+    ) -> str | None:
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT token
+                FROM password_reset_tokens
+                WHERE user_id = %s
+            ;""",
+            (
+                user_id,
+            ))
+            result = cursor.fetchone()
+
+    if result is None:
+        return None
+
+    return result[0]

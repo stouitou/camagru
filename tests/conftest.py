@@ -20,9 +20,17 @@ def clear_database(
             ;""")
 
 @pytest.fixture()
-def no_email_notifications(monkeypatch):
+def no_comment_notifications(monkeypatch):
 
     monkeypatch.setattr(
         "app.services.comments.send_comment_notification",
         lambda recipient, username: None
+    )
+
+@pytest.fixture()
+def no_password_reset_notification(monkeypatch):
+
+    monkeypatch.setattr(
+        "app.services.password_reset.send_password_reset_notification",
+        lambda recipient, token: None
     )

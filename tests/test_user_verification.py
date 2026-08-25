@@ -46,7 +46,7 @@ def test_user_verification_success(
 
     assert response.status_code == 200
     assert body == {
-        "message": "User verified"
+        "message": "User verified."
     }
 
     with get_connection() as connection:

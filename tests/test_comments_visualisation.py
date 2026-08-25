@@ -5,7 +5,7 @@ from app.database.connection import get_connection
 IMAGE_DIR = "tests/photo_publication_images/"
 
 def test_comments_visualisation_success(
-        no_email_notifications
+        no_comment_notifications
     ) -> None:
 
     user_username: str = "sarah"
@@ -56,7 +56,7 @@ def test_comments_visualisation_success(
     assert "created_at" in body[0]
 
 def test_comments_visualisation_empty(
-        no_email_notifications
+        no_comment_notifications
     ) -> None:
 
     user_username: str = "sarah"
@@ -89,7 +89,7 @@ def test_comments_visualisation_empty(
     assert response.json() == []
 
 def test_comments_visualisation_multiple(
-        no_email_notifications
+        no_comment_notifications
     ) -> None:
 
     user_username: str = "sarah"
@@ -142,7 +142,7 @@ def test_comments_visualisation_multiple(
     assert body[1]["content"] == comment_content[0]
 
 def test_comments_visualisation_non_existing_photo(
-        no_email_notifications
+        no_comment_notifications
     ) -> None:
 
     response = client.get(
@@ -151,7 +151,7 @@ def test_comments_visualisation_non_existing_photo(
     assert response.status_code == 404
 
 def test_comments_visualisation_deleted_user(
-        no_email_notifications
+        no_comment_notifications
     ) -> None:
 
     user1_username: str = "sarah"

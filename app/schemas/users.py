@@ -8,7 +8,6 @@ class   UserCreate(BaseModel):
     email: str
     password: str
 
-
     @field_validator("username")
     @classmethod
     def validate_username(cls, value: str) -> str:

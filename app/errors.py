@@ -27,6 +27,10 @@ CREDENTIALS_INVALID = "Could not validate credentials."
 VERIFICATION_TOKEN_INVALID = "Invalid verification token."
 VERIFICATION_TOKEN_EXPIRED = "Verification token expired."
 
+# Password Reset
+PASSWORD_RESET_TOKEN_INVALID = "Invalid password reset token."
+PASSWORD_RESET_TOKEN_EXPIRED = "Password reset token expired."
+
 # Generic
 NOTHING_TO_UPDATE = "Nothing to update."
 
