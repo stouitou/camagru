@@ -19,7 +19,15 @@ def clear_database(
                 RESTART IDENTITY CASCADE
             ;""")
 
-@pytest.fixture()
+@pytest.fixture(autouse=True)
+def no_account_verification_notifications(monkeypatch):
+
+    monkeypatch.setattr(
+        "app.services.users.send_account_verification_notification",
+        lambda recipient, token: None
+    )
+
+@pytest.fixture(autouse=True)
 def no_comment_notifications(monkeypatch):
 
     monkeypatch.setattr(
@@ -27,7 +35,7 @@ def no_comment_notifications(monkeypatch):
         lambda recipient, username: None
     )
 
-@pytest.fixture()
+@pytest.fixture(autouse=True)
 def no_password_reset_notification(monkeypatch):
 
     monkeypatch.setattr(

@@ -11,11 +11,14 @@ from app.errors import \
 
 
 def test_user_creation_success(
+        # monkeypatch,
     ) -> None:
 
     user_username: str = "sarah"
     user_email: str = "sarah@gmail.com"
     user_password: str = "My-Secret-P4ssword"
+
+    # monkeypatch.undo()
 
     response = submit_user_for_tests(
         user_username,

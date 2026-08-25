@@ -10,7 +10,7 @@ client = TestClient(app)
 def submit_user_for_tests(
         username: str,
         email: str,
-        password: str
+        password: str,
     ) -> Response:
 
     response = client.post(

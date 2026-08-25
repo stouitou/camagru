@@ -2,6 +2,29 @@ import smtplib
 from email.message import EmailMessage
 from app.config import SMTP_HOST, SMTP_PORT,  SMTP_FROM, SMTP_USERNAME, SMTP_PASSWORD, APP_URL
 
+
+def send_account_verification_notification(
+        recipient: str,
+        token: str
+    ) -> None:
+
+    message = EmailMessage()
+
+    message["Subject"] = "Account needs to be verified"
+    message["From"] = SMTP_FROM
+    message["To"] = recipient
+
+    message.set_content(
+        f"Welcome On Camagru!\n\n\
+Click here to verify your account:\n\n\
+{APP_URL}/users?token={token}"
+    )
+
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as smtp:
+        smtp.starttls()
+        smtp.login(SMTP_USERNAME, SMTP_PASSWORD)
+        smtp.send_message(message)
+
 def send_comment_notification(
         recipient: str,
         username: str

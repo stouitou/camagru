@@ -4,7 +4,7 @@ from tests.helpers import client, post_photo_for_tests, create_authenticated_use
 IMAGE_DIR = "tests/photo_publication_images/"
 
 def test_comment_creation_with_email_notification_success(
-        # no_comment_notifications
+        # monkeypatch,
     ) -> None:
 
     user_username: str = "chloe"
@@ -13,6 +13,8 @@ def test_comment_creation_with_email_notification_success(
 
     file_name: str = "test_png_success.png"
     comment_content: str = "Beautiful picture!"
+
+    # monkeypatch.undo()
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -132,7 +134,6 @@ def test_comment_creation_without_notification_by_email_success(
     assert len(commented_photo["comments"]) == 1
 
 def test_comment_creation_non_existing_photo(
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "michel"
@@ -160,7 +161,6 @@ def test_comment_creation_non_existing_photo(
     assert response.status_code == 404
 
 def test_comment_creation_invalid_token(
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "muriel"
@@ -196,7 +196,6 @@ def test_comment_creation_invalid_token(
     assert response.status_code == 401
 
 def test_comment_creation_empty_content(
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "lucas"
@@ -235,7 +234,6 @@ def test_comment_creation_empty_content(
     assert response.status_code == 422
 
 def test_comment_creation_two_comments(
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "sophie"
@@ -293,7 +291,6 @@ def test_comment_creation_two_comments(
     assert commented_photo["comments"][1]["content"] == comment_content[0]
 
 def test_comments_are_separated_between_photos(
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "antoine"

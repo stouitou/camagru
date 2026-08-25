@@ -7,12 +7,14 @@ from app.database.connection import get_connection
 
 
 def test_password_reset_request_success(
-        no_password_reset_notification
+        # monkeypatch,
     ) -> None:
 
     user_username: str = "sarah"
     user_email: str = "sarah@gmail.com"
     user_password: str = "My-Secret-P4ssword"
+
+    # monkeypatch.undo()
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -34,7 +36,6 @@ def test_password_reset_request_success(
 
 
 def test_password_reset_request_unknown_email(
-        no_password_reset_notification
     ) -> None:
 
     response = client.post(
@@ -47,7 +48,6 @@ def test_password_reset_request_unknown_email(
 
 
 def test_password_reset_confirmation_success(
-        no_password_reset_notification
     ) -> None:
 
     user_username: str = "sarah"
@@ -84,7 +84,6 @@ def test_password_reset_confirmation_success(
 
 
 def test_password_reset_confirmation_invalid_token(
-        no_password_reset_notification
     ) -> None:
 
     response = client.post(
@@ -100,7 +99,6 @@ def test_password_reset_confirmation_invalid_token(
 
 
 def test_password_reset_confirmation_expired_token(
-        no_password_reset_notification
     ) -> None:
 
     user_username: str = "sarah"
@@ -147,7 +145,6 @@ def test_password_reset_confirmation_expired_token(
     assert get_reset_token_for_tests(user["user_id"]) is None
 
 def test_password_reset_token_can_only_be_used_once(
-        no_password_reset_notification
     ) -> None:
 
     user_username: str = "sarah"
@@ -196,7 +193,6 @@ def test_password_reset_token_can_only_be_used_once(
 
 
 def test_password_reset_invalid_password(
-        no_password_reset_notification
     ) -> None:
 
     user_username: str = "sarah"

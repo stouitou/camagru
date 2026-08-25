@@ -4,7 +4,6 @@ from tests.helpers import client, post_photo_for_tests, create_authenticated_use
 IMAGE_DIR = "tests/photo_publication_images/"
 
 def test_comments_deletion_success(
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "sarah"
@@ -73,7 +72,6 @@ def test_comments_deletion_success(
     assert photo_in_gallery["comments"] == []
 
 def test_comments_deletion_non_existing(\
-        no_comment_notifications
     ) -> None:
 
     user_username: str = "sarah"
@@ -96,7 +94,6 @@ def test_comments_deletion_non_existing(\
     assert response.status_code == 404
 
 def test_comments_deletion_other_user(
-        no_comment_notifications
     ) -> None:
 
     user1_username: str = "sarah"
@@ -165,7 +162,6 @@ def test_comments_deletion_other_user(
     assert response.status_code == 403
 
 def test_comments_deletion_unauthenticated(
-        no_comment_notifications
     ) -> None:
 
     response = client.delete(

@@ -7,6 +7,7 @@ from app.repositories.verification import insert_verification_token, delete_veri
 from app.utils.security import hash_password
 from app.utils.token import generate_verification_token
 from app.schemas.users import UserCreate, UserUpdate, UserResponse
+from app.utils.email import send_account_verification_notification
 
 
 def create_user(
@@ -37,6 +38,7 @@ def create_user(
                 user_created["id"],
                 token
             )
+            send_account_verification_notification(user.email, token)
 
         return UserResponse(
             id=user_created["id"],
