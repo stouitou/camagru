@@ -1,7 +1,11 @@
 from contextlib import contextmanager
-from typing import Generator
 import psycopg
-import app.config as config
+from typing import Generator
+from app.config import \
+    POSTGRES_HOST, \
+    POSTGRES_DB, \
+    POSTGRES_USER, \
+    POSTGRES_PASSWORD
 
 
 @contextmanager
@@ -9,10 +13,10 @@ def get_connection(
     ) -> Generator[psycopg.Connection, None, None]:
 
     with psycopg.connect(
-        host=config.POSTGRES_HOST,
-        dbname=config.POSTGRES_DB,
-        user=config.POSTGRES_USER,
-        password=config.POSTGRES_PASSWORD
+        host=POSTGRES_HOST,
+        dbname=POSTGRES_DB,
+        user=POSTGRES_USER,
+        password=POSTGRES_PASSWORD
     ) as connection:
 
         yield connection
