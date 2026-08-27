@@ -1,6 +1,12 @@
-import smtplib
 from email.message import EmailMessage
-from app.config import SMTP_HOST, SMTP_PORT,  SMTP_FROM, SMTP_USERNAME, SMTP_PASSWORD, APP_URL
+import smtplib
+from app.config import \
+    APP_URL, \
+    SMTP_FROM, \
+    SMTP_HOST, \
+    SMTP_PASSWORD, \
+    SMTP_PORT, \
+    SMTP_USERNAME
 
 
 def send_account_verification_notification(
@@ -22,7 +28,10 @@ Click here to verify your account:\n\n\
 
     with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as smtp:
         smtp.starttls()
-        smtp.login(SMTP_USERNAME, SMTP_PASSWORD)
+        smtp.login(
+            SMTP_USERNAME,
+            SMTP_PASSWORD
+        )
         smtp.send_message(message)
 
 def send_comment_notification(
@@ -42,7 +51,10 @@ def send_comment_notification(
 
     with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as smtp:
         smtp.starttls()
-        smtp.login(SMTP_USERNAME, SMTP_PASSWORD)
+        smtp.login(
+            SMTP_USERNAME,
+            SMTP_PASSWORD
+        )
         smtp.send_message(message)
 
 def send_password_reset_notification(
@@ -64,5 +76,8 @@ Click here to choose a new password:\n\n\
 
     with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as smtp:
         smtp.starttls()
-        smtp.login(SMTP_USERNAME, SMTP_PASSWORD)
+        smtp.login(
+            SMTP_USERNAME,
+            SMTP_PASSWORD
+        )
         smtp.send_message(message)

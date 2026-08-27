@@ -2,10 +2,10 @@ from contextlib import contextmanager
 import psycopg
 from typing import Generator
 from app.config import \
-    POSTGRES_HOST, \
     POSTGRES_DB, \
-    POSTGRES_USER, \
-    POSTGRES_PASSWORD
+    POSTGRES_HOST, \
+    POSTGRES_PASSWORD, \
+    POSTGRES_USER
 
 
 @contextmanager

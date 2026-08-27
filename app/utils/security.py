@@ -1,7 +1,10 @@
-from passlib.hash import pbkdf2_sha256
-from datetime import datetime, timedelta, timezone
+from datetime import \
+    datetime, \
+    timedelta, \
+    timezone
 import jwt
 from jwt.exceptions import InvalidTokenError
+from passlib.hash import pbkdf2_sha256
 import app.config as config
 
 

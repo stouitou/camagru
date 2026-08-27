@@ -1,10 +1,12 @@
-from fastapi import Depends, HTTPException
+from fastapi import \
+    Depends, \
+    HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
 from app.errors import CREDENTIALS_INVALID
+from app.schemas.users import UserResponse
 from app.services.users import find_user
 from app.utils.security import decode_access_token
-from app.schemas.users import UserResponse
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
