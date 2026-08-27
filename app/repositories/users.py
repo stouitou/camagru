@@ -1,5 +1,5 @@
-import psycopg
 from datetime import datetime
+import psycopg
 
 
 def insert_user(
@@ -7,7 +7,7 @@ def insert_user(
         username: str,
         email: str,
         password_hash: str
-    ) -> dict[str, int | str | datetime] | None:
+    ) -> dict[str, int | str | datetime]:
 
     with connection.cursor() as cursor:
         cursor.execute("""
@@ -31,10 +31,7 @@ def insert_user(
             email,
             password_hash,
         ))
-        answer: tuple[int, str, datetime] | None = cursor.fetchone()
-
-    if answer is None:
-        return None
+        answer: tuple[int, str, datetime] = cursor.fetchone()
 
     return {
         "id": answer[0],

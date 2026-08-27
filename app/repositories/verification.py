@@ -1,5 +1,5 @@
-import psycopg
 from datetime import datetime
+import psycopg
 
 
 def insert_verification_token(

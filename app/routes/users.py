@@ -1,20 +1,30 @@
+from fastapi import \
+    APIRouter, \
+    Depends
 from typing import Annotated
-from fastapi import APIRouter, Depends
-from app.schemas.users import UserCreate, UserUpdate, UserResponse, PublicUserResponse
-from app.schemas.notifications import NotificationPreference
-from app.services.users import create_user, find_user, update_user, remove_user
-from app.services.notifications import update_notifications_preference
 from app.dependencies.authentication import get_current_user
+from app.schemas.notifications import NotificationPreference
+from app.schemas.users import \
+    PublicUserResponse, \
+    UserCreate, \
+    UserResponse, \
+    UserUpdate
+from app.services.notifications import update_notifications_preference
+from app.services.users import \
+    create_user, \
+    find_user, \
+    remove_user, \
+    update_user
 
 
 router = APIRouter(prefix="/users")
 
-@router.post("/")
+@router.post("")
 def submit_user(
         user: UserCreate
-    ) -> UserResponse | None:
+    ) -> UserResponse:
 
-    new_user = create_user(user)
+    new_user: UserResponse = create_user(user)
 
     return new_user
 
@@ -42,7 +52,10 @@ def update_profile(
         user_new_information: UserUpdate
     ) -> UserResponse:
 
-    user = update_user(current_user.id, user_new_information)
+    user: UserResponse = update_user(
+        current_user.id,
+        user_new_information
+    )
 
     return user
 

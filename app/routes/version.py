@@ -8,7 +8,7 @@ router = APIRouter(prefix="/version")
 def version(
     ) -> dict[str, str]:
 
-    version = get_database_version()
+    version: str = get_database_version()
 
     return {
         "message": version
