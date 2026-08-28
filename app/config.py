@@ -24,3 +24,5 @@ PHOTO_MAX_HEIGHT = 768
 UPLOADED_PHOTO_DIR = "app/static/upload"
 
 PHOTOS_PER_PAGE = 10
+
+STICKERS_DIR = "app/static/stickers"

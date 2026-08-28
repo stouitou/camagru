@@ -1,6 +1,7 @@
 from pathlib import Path
 from tests.helpers import client, post_photo_for_tests, create_authenticated_user_for_tests, get_photo_by_id_for_tests, clear_photos_for_tests
 from app.config import UPLOADED_PHOTO_DIR
+from app.schemas.stickers import EditedSticker
 
 
 IMAGE_DIR = "tests/photo_publication_images/"
@@ -13,6 +14,7 @@ def test_photo_deletion_success(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -26,6 +28,7 @@ def test_photo_deletion_success(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert publication.status_code == 200
@@ -80,6 +83,7 @@ def test_photo_deletion_other_user(
     user_password_2: str = "95Grus+1D#"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user_1 = create_authenticated_user_for_tests(
         user_username_1,
@@ -93,6 +97,7 @@ def test_photo_deletion_other_user(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user_1["user_authentication_token"])
         )
     assert publication.status_code == 200
@@ -126,6 +131,7 @@ def test_photo_deletion_no_header(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -139,6 +145,7 @@ def test_photo_deletion_no_header(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert publication.status_code == 200

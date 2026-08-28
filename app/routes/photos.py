@@ -1,12 +1,30 @@
+from fastapi import \
+    APIRouter, \
+    Depends, \
+    Form, \
+    Query, \
+    UploadFile
 from typing import Annotated
-from fastapi import APIRouter, Depends, UploadFile, Query
-from app.schemas.users import UserResponse
-from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
-from app.schemas.comments import CommentCreate, CommentResponse
-from app.services.photos import publish_photo, show_photos, remove_photo
-from app.services.likes import add_like, remove_like
-from app.services.comments import add_comment, show_comments
 from app.dependencies.authentication import get_current_user
+from app.schemas.comments import \
+    CommentCreate, \
+    CommentResponse
+from app.schemas.photos import \
+    PhotoResponse, \
+    GalleryPhotoResponse
+from app.schemas.stickers import EditedSticker
+from app.schemas.users import UserResponse
+from app.services.photos import \
+    publish_photo, \
+    show_photos, \
+    remove_photo
+from app.services.likes import \
+    add_like, \
+    remove_like
+from app.services.comments import \
+    add_comment, \
+    show_comments
+from app.utils.stickers import parse_edited_stickers
 
 
 router = APIRouter(prefix="/photos")
@@ -67,15 +85,32 @@ def display_photos(
 @router.post("")
 def submit_photo(
         current_user: Annotated[UserResponse, Depends(get_current_user)],
-        file: UploadFile
+        photo: UploadFile,
+        stickers: str = Form()
     ) -> PhotoResponse | None:
+
+    edited_stickers: EditedSticker = parse_edited_stickers(stickers)
 
     new_photo = publish_photo(
         current_user.id,
-        file.file
+        photo.file,
+        edited_stickers
     )
 
     return new_photo
+
+# @router.post("")
+# def submit_photo(
+#         current_user: Annotated[UserResponse, Depends(get_current_user)],
+#         file: UploadFile
+#     ) -> PhotoResponse | None:
+
+#     new_photo = publish_photo(
+#         current_user.id,
+#         file.file
+#     )
+
+#     return new_photo
 
 @router.delete("/{photo_id}")
 def delete_photo(

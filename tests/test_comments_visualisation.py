@@ -1,5 +1,6 @@
 from tests.helpers import client, post_photo_for_tests, create_authenticated_user_for_tests, get_photos_for_gallery_visualisation_for_tests
 from app.database.connection import get_connection
+from app.schemas.stickers import EditedSticker
 
 
 IMAGE_DIR = "tests/photo_publication_images/"
@@ -12,6 +13,7 @@ def test_comments_visualisation_success(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: str = "Beautiful picture!"
 
     user = create_authenticated_user_for_tests(
@@ -26,6 +28,7 @@ def test_comments_visualisation_success(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -62,6 +65,7 @@ def test_comments_visualisation_empty(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -75,6 +79,7 @@ def test_comments_visualisation_empty(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -94,6 +99,7 @@ def test_comments_visualisation_multiple(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: list[str] = [
         "First comment!",
         "Second comment!"
@@ -111,6 +117,7 @@ def test_comments_visualisation_multiple(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -158,6 +165,7 @@ def test_comments_visualisation_deleted_user(
     user2_password: str = "mY_secreT_passw0rD"
 
     file_name = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content = "Comment from a deleted user."
 
     user1 = create_authenticated_user_for_tests(
@@ -179,6 +187,7 @@ def test_comments_visualisation_deleted_user(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user1["user_authentication_token"])
         )
     assert response.status_code == 200

@@ -1,8 +1,10 @@
 from fastapi import Response
 from fastapi.testclient import TestClient
 from typing import BinaryIO
+import json
 from app.main import app
 from app.database.connection import get_connection
+from app.schemas.stickers import EditedSticker
 
 
 client = TestClient(app)
@@ -212,20 +214,28 @@ def post_photo_for_tests(
         file: BinaryIO,
         filename: str,
         mime_type: str,
+        stickers: list[EditedSticker],
         token: str
     ) -> Response:
 
+    stickers_json = json.dumps([
+        sticker.model_dump()
+        for sticker in stickers
+    ])
     response = client.post(
         url="/photos",
         headers={
             "Authorization": f"Bearer {token}"
         },
         files={
-            "file": (
+            "photo": (
                 filename,
                 file,
                 mime_type
-            ),
+            )
+        },
+        data={
+            "stickers": stickers_json
         }
     )
 

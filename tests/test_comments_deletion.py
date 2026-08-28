@@ -1,4 +1,5 @@
 from tests.helpers import client, post_photo_for_tests, create_authenticated_user_for_tests, get_photos_for_gallery_visualisation_for_tests
+from app.schemas.stickers import EditedSticker
 
 
 IMAGE_DIR = "tests/photo_publication_images/"
@@ -11,6 +12,7 @@ def test_comments_deletion_success(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: str = "Beautiful picture!"
 
     user = create_authenticated_user_for_tests(
@@ -25,6 +27,7 @@ def test_comments_deletion_success(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -105,6 +108,7 @@ def test_comments_deletion_other_user(
     user2_password: str = "mY_secreT_passw0rD"
 
     file_name = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content = "This is my comment."
 
     user1 = create_authenticated_user_for_tests(
@@ -126,6 +130,7 @@ def test_comments_deletion_other_user(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user1["user_authentication_token"])
         )
     assert response.status_code == 200

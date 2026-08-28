@@ -8,6 +8,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./tests/results:/usr/local/app/tests/results
     restart: on-failure
 
   db:
@@ -21,6 +23,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/seed.sql
     restart: on-failure
 
 

@@ -1,4 +1,5 @@
 from tests.helpers import client, post_photo_for_tests, create_authenticated_user_for_tests, get_photos_for_gallery_visualisation_for_tests
+from app.schemas.stickers import EditedSticker
 
 
 IMAGE_DIR = "tests/photo_publication_images/"
@@ -12,6 +13,7 @@ def test_comment_creation_with_email_notification_success(
     user_password: str = "mY_secreT_passw0rD"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: str = "Beautiful picture!"
 
     # monkeypatch.undo()
@@ -28,6 +30,7 @@ def test_comment_creation_with_email_notification_success(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -79,6 +82,7 @@ def test_comment_creation_without_notification_by_email_success(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: str = "Beautiful picture!"
 
     user = create_authenticated_user_for_tests(
@@ -93,6 +97,7 @@ def test_comment_creation_without_notification_by_email_success(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -168,6 +173,7 @@ def test_comment_creation_invalid_token(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: str = "This should not work."
 
     user = create_authenticated_user_for_tests(
@@ -182,6 +188,7 @@ def test_comment_creation_invalid_token(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -203,6 +210,7 @@ def test_comment_creation_empty_content(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: str = ""
 
     user = create_authenticated_user_for_tests(
@@ -217,6 +225,7 @@ def test_comment_creation_empty_content(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -241,6 +250,7 @@ def test_comment_creation_two_comments(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: list[str] = [
         "First comment!",
         "Second comment!"
@@ -258,6 +268,7 @@ def test_comment_creation_two_comments(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
 
@@ -298,6 +309,7 @@ def test_comments_are_separated_between_photos(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
     comment_content: list[str] = [
         "Comment on photo 1.",
         "Comment on photo 2."
@@ -315,6 +327,7 @@ def test_comments_are_separated_between_photos(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -325,6 +338,7 @@ def test_comments_are_separated_between_photos(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200

@@ -1,71 +1,90 @@
-import psycopg
 from fastapi import HTTPException
-import uuid
-from PIL import Image, UnidentifiedImageError
 from pathlib import Path
-import os
 from tempfile import SpooledTemporaryFile
-from app.config import PHOTO_MAX_SIZE, PHOTO_MAX_WIDTH, PHOTO_MAX_HEIGHT, UPLOADED_PHOTO_DIR
-from app.errors import FILE_TOO_BIG, WRONG_FILE_FORMAT, CORRUPTED_FILE, PHOTO_ERROR, PHOTO_NOT_FOUND
+import psycopg
+import uuid
+from app.config import \
+    STICKERS_DIR, \
+    UPLOADED_PHOTO_DIR
 from app.database.connection import get_connection
-from app.repositories.photos import insert_photo, get_gallery_photos, get_photo, delete_photo_from_database
+from app.errors import \
+    PHOTO_ERROR, \
+    PHOTO_NOT_FOUND, \
+    STICKER_NOT_FOUND
 from app.repositories.comments import get_comments_by_photo_id
-from app.schemas.photos import PhotoResponse, GalleryPhotoResponse
+from app.repositories.photos import \
+    delete_photo_from_database, \
+    get_gallery_photos, \
+    get_photo, \
+    insert_photo
+from app.repositories.stickers import get_sticker_filename
 from app.schemas.comments import CommentResponse
+from app.schemas.photos import \
+    GalleryPhotoResponse, \
+    PhotoResponse
+from app.schemas.stickers import \
+    EditedSticker, \
+    StickerToCompose
+from app.utils.image import \
+    create_photo, \
+    validate_photo
 
+
+def prepare_stickers(
+        stickers: list[EditedSticker]
+    ) -> list[StickerToCompose]:
+
+    with get_connection() as connection:
+        stickers_to_compose = []
+
+        for sticker in stickers:
+            filename = get_sticker_filename(
+                connection,
+                sticker.id
+            )
+
+            if filename is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=STICKER_NOT_FOUND
+                )
+
+            stickers_to_compose.append(
+                StickerToCompose(
+                    file_path=Path(STICKERS_DIR) / filename,
+                    position=sticker.position,
+                    size=sticker.size
+                )
+            )
+
+        return stickers_to_compose
 
 def publish_photo(
         user_id: int,
-        temporary_file: SpooledTemporaryFile
+        temporary_file: SpooledTemporaryFile,
+        stickers: list[EditedSticker]
     ) -> PhotoResponse | None:
 
-    temporary_file.seek(0, os.SEEK_END)
-    img_size = temporary_file.tell()
-    if img_size > PHOTO_MAX_SIZE:
-        raise HTTPException(
-            status_code=400,
-            detail=FILE_TOO_BIG
-        )
-    temporary_file.seek(0)
+    img = validate_photo(temporary_file)
+    stickers_to_compose = prepare_stickers(stickers)
+
+    filename = uuid.uuid4().hex + ".png"
+    target = Path(UPLOADED_PHOTO_DIR) / filename
 
     try:
-        with Image.open(temporary_file) as img:
-            if img.height > PHOTO_MAX_HEIGHT or img.width > PHOTO_MAX_WIDTH:
-                raise HTTPException(
-                    status_code=400,
-                    detail=FILE_TOO_BIG
-                )
-            img_format = img.format
-            if not img_format in ["JPEG", "PNG"]:
-                raise HTTPException(
-                    status_code=400,
-                    detail=WRONG_FILE_FORMAT
-                )
-
-            try:
-                img.load()
-
-            except OSError:
-                raise HTTPException(
-                    status_code=400,
-                    detail=CORRUPTED_FILE
-                )
-
-            try:
-                filename = uuid.uuid4().hex + ".png"
-                target = Path(UPLOADED_PHOTO_DIR) / filename
-                img.save(target, "PNG")
-
-            except OSError:
-                if target.exists():
-                    target.unlink()
-                raise
-
-    except UnidentifiedImageError:
-        raise HTTPException(
-            status_code=400,
-            detail=WRONG_FILE_FORMAT
+        photo = create_photo(
+            img,
+            stickers_to_compose
         )
+        photo.save(target, "PNG")
+
+    except OSError:
+        if target.exists():
+            target.unlink()
+        raise
+
+    finally:
+        img.close()
 
     try:
         with get_connection() as connection:
@@ -74,6 +93,7 @@ def publish_photo(
                 user_id,
                 filename
             )
+
             if photo_published is None:
                 target.unlink()
                 return None
@@ -88,6 +108,7 @@ def publish_photo(
     except psycopg.Error:
         if target.exists():
             target.unlink()
+
         raise HTTPException(
             status_code=500,
             detail=PHOTO_ERROR

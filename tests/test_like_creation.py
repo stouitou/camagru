@@ -1,4 +1,5 @@
 from tests.helpers import client, post_photo_for_tests, create_authenticated_user_for_tests, get_photos_for_gallery_visualisation_for_tests
+from app.schemas.stickers import EditedSticker
 
 
 IMAGE_DIR = "tests/photo_publication_images/"
@@ -11,6 +12,7 @@ def test_like_creation_success(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -24,6 +26,7 @@ def test_like_creation_success(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -72,6 +75,7 @@ def test_like_creation_twice_same_user(
     user_password = "My-Secret-P4ssword"
 
     file_name = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -85,6 +89,7 @@ def test_like_creation_twice_same_user(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -120,6 +125,7 @@ def test_like_creation_two_users(
     user_password_2 = "95Grus+1D#"
 
     file_name = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user_1 = create_authenticated_user_for_tests(
         user_username_1,
@@ -140,6 +146,7 @@ def test_like_creation_two_users(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user_1["user_authentication_token"])
         )
     assert response.status_code == 200
@@ -199,6 +206,7 @@ def test_like_creation_invalid_token(
     user_password: str = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -212,6 +220,7 @@ def test_like_creation_invalid_token(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert response.status_code == 200

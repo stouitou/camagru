@@ -1,4 +1,9 @@
-from tests.helpers import clear_photos_for_tests, get_photos_for_gallery_visualisation_for_tests, post_photo_for_tests, create_authenticated_user_for_tests
+from tests.helpers import \
+    clear_photos_for_tests, \
+    get_photos_for_gallery_visualisation_for_tests, \
+    post_photo_for_tests, \
+    create_authenticated_user_for_tests
+from app.schemas.stickers import EditedSticker
 
 
 IMAGE_DIR = "tests/photo_publication_images/"
@@ -23,6 +28,7 @@ def test_photo_gallery_visualisation_one_photo(
     user_password = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -36,6 +42,7 @@ def test_photo_gallery_visualisation_one_photo(
             file,
             file_name,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert publication.status_code == 200
@@ -62,6 +69,7 @@ def test_photo_gallery_visualisation_order(
 
     file_name_first: str = "test_png_success.png"
     file_name_second: str = "test_jpg_success.jpg"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -75,6 +83,7 @@ def test_photo_gallery_visualisation_order(
             file,
             file_name_first,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert first.status_code == 200
@@ -84,6 +93,7 @@ def test_photo_gallery_visualisation_order(
             file,
             file_name_second,
             "image/png",
+            stickers,
             str(user["user_authentication_token"])
         )
     assert second.status_code == 200
@@ -113,6 +123,7 @@ def test_photo_gallery_visualisation_multiple_users(
 
     file_name_first: str = "test_png_success.png"
     file_name_second: str = "test_jpg_success.jpg"
+    stickers: list[EditedSticker] = []
 
     user_1 = create_authenticated_user_for_tests(
         user_username_1,
@@ -133,6 +144,7 @@ def test_photo_gallery_visualisation_multiple_users(
             file,
             file_name_first,
             "image/png",
+            stickers,
             str(user_1["user_authentication_token"])
         )
     assert first.status_code == 200
@@ -142,6 +154,7 @@ def test_photo_gallery_visualisation_multiple_users(
             file,
             file_name_second,
             "image/png",
+            stickers,
             str(user_2["user_authentication_token"])
         )
     assert second.status_code == 200
@@ -164,6 +177,7 @@ def test_photo_gallery_visualisation_pagination_first_page(
     user_password = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -179,6 +193,7 @@ def test_photo_gallery_visualisation_pagination_first_page(
                 file,
                 file_name,
                 "image/png",
+                stickers,
                 str(user["user_authentication_token"])
             )
         assert response.status_code == 200
@@ -203,6 +218,7 @@ def test_photo_gallery_visualisation_pagination_second_page(
     user_password = "My-Secret-P4ssword"
 
     file_name: str = "test_png_success.png"
+    stickers: list[EditedSticker] = []
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -218,6 +234,7 @@ def test_photo_gallery_visualisation_pagination_second_page(
                 file,
                 file_name,
                 "image/png",
+                stickers,
                 str(user["user_authentication_token"])
             )
         assert response.status_code == 200

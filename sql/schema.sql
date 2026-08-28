@@ -82,3 +82,8 @@ CREATE TABLE verification_tokens(
         REFERENCES  users(id)
         ON DELETE   CASCADE
 );
+
+CREATE TABLE stickers(
+    id          BIGSERIAL PRIMARY KEY,
+    filename    VARCHAR(255) NOT NULL UNIQUE
+);
