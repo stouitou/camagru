@@ -1,8 +1,11 @@
+from fastapi import (
+    APIRouter,
+    Depends
+)
 from typing import Annotated
-from fastapi import APIRouter, Depends
+from app.dependencies.authentication import get_current_user
 from app.schemas.users import UserResponse
 from app.services.comments import remove_comment
-from app.dependencies.authentication import get_current_user
 
 
 router = APIRouter()

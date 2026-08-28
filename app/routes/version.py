@@ -4,12 +4,12 @@ from app.services.version import get_database_version
 
 router = APIRouter(prefix="/version")
 
-@router.get("/")
+@router.get("")
 def version(
     ) -> dict[str, str]:
 
-    version: str = get_database_version()
+    database_version: str = get_database_version()
 
     return {
-        "message": version
+        "message": database_version
     }

@@ -1,11 +1,14 @@
-from typing import Annotated
-from fastapi import APIRouter, Depends
-from app.dependencies.authentication import get_current_user
-from app.schemas.authentication import UserAuthentication, UserLogin
-from app.schemas.users import UserResponse
+from fastapi import APIRouter
+from app.schemas.authentication import (
+    UserAuthentication,
+    UserLogin
+)
 from app.schemas.password_reset import PasswordReset
 from app.services.authentication import authenticate_user
-from app.services.password_reset import confirm_password_reset, request_password_reset
+from app.services.password_reset import (
+    confirm_password_reset,
+    request_password_reset
+)
 from app.services.verification import verify_user_with_token
 
 
@@ -16,9 +19,7 @@ def login(
         user: UserLogin
     ) -> UserAuthentication:
 
-    authenticated_user = authenticate_user(user)
-
-    return authenticated_user
+    return authenticate_user(user)
 
 @router.get("/verify")
 def verify_user_account(

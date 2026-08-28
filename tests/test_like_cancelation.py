@@ -55,10 +55,7 @@ def test_like_cancelation_success(
     assert liked_photo["likes"] == 1
 
     response = client.delete(
-        url="/photos/like",
-        params={
-            "photo_id": photo["id"]
-        },
+        url=f"/photos/{photo["id"]}/like",
         headers={
             "Authorization": f"Bearer {user["user_authentication_token"]}"
         }
@@ -105,10 +102,7 @@ def test_like_cancelation_non_existing_like(
 
     photo = response.json()
     response = client.delete(
-        url="/photos/like",
-        params={
-            "photo_id": photo["id"]
-        },
+        url=f"/photos/{photo["id"]}/like",
         headers={
             "Authorization": f"Bearer {user['user_authentication_token']}"
         }
@@ -131,10 +125,7 @@ def test_like_cancelation_non_existing_photo(
     assert user is not None
 
     response = client.delete(
-        url="/photos/like",
-        params={
-            "photo_id": 999999
-        },
+        url="/photos/9999/like",
         headers={
             "Authorization": f"Bearer {user['user_authentication_token']}"
         }
@@ -146,10 +137,7 @@ def test_like_cancelation_unauthenticated(
     ) -> None:
 
     response = client.delete(
-        url="/photos/like",
-        params={
-            "photo_id": 1
-        }
+        url="/photos/1/like",
     )
     assert response.status_code == 401
 
@@ -204,10 +192,7 @@ def test_like_cancelation_other_user(
     assert user_2 is not None
 
     response = client.delete(
-        url="/photos/like",
-        params={
-            "photo_id": photo["id"]
-        },
+        url=f"/photos/{photo["id"]}/like",
         headers={
             "Authorization": f"Bearer {user_2['user_authentication_token']}"
         }

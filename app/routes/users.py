@@ -1,20 +1,23 @@
-from fastapi import \
-    APIRouter, \
+from fastapi import (
+    APIRouter,
     Depends
+)
 from typing import Annotated
 from app.dependencies.authentication import get_current_user
 from app.schemas.notifications import NotificationPreference
-from app.schemas.users import \
-    PublicUserResponse, \
-    UserCreate, \
-    UserResponse, \
+from app.schemas.users import (
+    PublicUserResponse,
+    UserCreate,
+    UserResponse,
     UserUpdate
+)
 from app.services.notifications import update_notifications_preference
-from app.services.users import \
-    create_user, \
-    find_user, \
-    remove_user, \
+from app.services.users import (
+    create_user,
+    find_user,
+    remove_user,
     update_user
+)
 
 
 router = APIRouter(prefix="/users")
@@ -24,9 +27,7 @@ def submit_user(
         user: UserCreate
     ) -> UserResponse:
 
-    new_user: UserResponse = create_user(user)
-
-    return new_user
+    return create_user(user)
 
 @router.get("/me")
 def access_me(
@@ -52,12 +53,10 @@ def update_profile(
         user_new_information: UserUpdate
     ) -> UserResponse:
 
-    user: UserResponse = update_user(
+    return update_user(
         current_user.id,
         user_new_information
     )
-
-    return user
 
 @router.patch("/me/notifications")
 def update_notifications(
