@@ -1,13 +1,20 @@
-from fastapi import HTTPException
 from datetime import datetime
-from app.errors import PASSWORD_RESET_TOKEN_INVALID, PASSWORD_RESET_TOKEN_EXPIRED
+from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.schemas.password_reset import PasswordReset
-from app.repositories.password_reset import update_user_password, insert_password_reset_token, get_password_reset_token, delete_password_reset_token_by_token_value
+from app.errors import (
+    PASSWORD_RESET_TOKEN_INVALID,
+    PASSWORD_RESET_TOKEN_EXPIRED
+)
+from app.repositories.password_reset import (
+    update_user_password,
+    insert_password_reset_token,
+    get_password_reset_token,
+    delete_password_reset_token_by_token_value
+)
+from app.repositories.users import get_user_by_email
 from app.utils.security import hash_password
 from app.utils.token import generate_password_reset_token
 from app.utils.email import send_password_reset_notification
-from app.repositories.users import get_user_by_email
 
 
 def request_password_reset(

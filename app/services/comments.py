@@ -1,12 +1,23 @@
 from fastapi import HTTPException
 from app.database.connection import get_connection
+from app.errors import (
+    COMMENT_NOT_FOUND,
+    PHOTO_NOT_FOUND
+)
 from app.repositories.notifications import get_notifications_preference_status
-from app.repositories.comments import insert_comment, get_comments_by_photo_id, get_comment, delete_comment
+from app.repositories.comments import (
+    delete_comment,
+    get_comments_by_photo_id,
+    get_comment,
+    insert_comment,
+)
 from app.repositories.photos import get_photo
-from app.repositories.users import get_email_by_user_id, get_username_by_user_id
+from app.repositories.users import (
+    get_email_by_user_id,
+    get_username_by_user_id
+)
 from app.schemas.photos import PhotoResponse
 from app.schemas.comments import CommentResponse
-from app.errors import PHOTO_NOT_FOUND, COMMENT_NOT_FOUND
 from app.utils.email import send_comment_notification
 
 
@@ -61,7 +72,6 @@ def show_comments(
                 detail=PHOTO_NOT_FOUND
             )
 
-    with get_connection() as connection:
         comments_to_show = get_comments_by_photo_id(
             connection,
             photo_id
@@ -86,18 +96,17 @@ def remove_comment(
     with get_connection() as connection:
         comment_to_remove = get_comment(connection, comment_id)
 
-    if comment_to_remove is None:
-        raise HTTPException(
-            status_code=404,
-            detail=COMMENT_NOT_FOUND
-        )
-    if comment_to_remove[1] != user_id:
-        raise HTTPException(
-            status_code=403,
-            detail=COMMENT_NOT_FOUND
-        )
+        if comment_to_remove is None:
+            raise HTTPException(
+                status_code=404,
+                detail=COMMENT_NOT_FOUND
+            )
+        if comment_to_remove[1] != user_id:
+            raise HTTPException(
+                status_code=403,
+                detail=COMMENT_NOT_FOUND
+            )
 
-    with get_connection() as connection:
         delete_comment(
             connection,
             comment_id

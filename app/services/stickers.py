@@ -10,13 +10,12 @@ def show_stickers(
         stickers_to_show = get_gallery_stickers(
             connection
         )
-        stickers = [
+
+        return [
             GalleryStickersResponse(
                 id=sticker[0],
                 filename=sticker[1],
             )
             for sticker in stickers_to_show
         ]
-
-        return stickers
     

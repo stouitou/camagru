@@ -1,32 +1,36 @@
 from fastapi import HTTPException
 import psycopg
 from app.database.connection import get_connection
-from app.errors import \
-    EMAIL_UNCHANGED, \
-    NOTHING_TO_UPDATE, \
-    USER_ALREADY_EXISTS, \
-    USER_NOT_FOUND, \
-    USERNAME_ALREADY_EXISTS, \
+from app.errors import (
+    EMAIL_UNCHANGED,
+    NOTHING_TO_UPDATE,
+    USER_ALREADY_EXISTS,
+    USER_NOT_FOUND,
+    USERNAME_ALREADY_EXISTS,
     USERNAME_UNCHANGED
-from app.repositories.users import \
-    delete_user, \
-    email_exists_for_other_users, \
-    insert_user, \
-    get_email_by_user_id, \
-    get_user, \
-    update_user_email, \
-    update_user_password_hash, \
-    update_user_username, \
-    update_user_verification_status, \
-    username_exists, \
+)
+from app.repositories.users import (
+    delete_user,
+    email_exists_for_other_users,
+    insert_user,
+    get_email_by_user_id,
+    get_user,
+    update_user_email,
+    update_user_password_hash,
+    update_user_username,
+    update_user_verification_status,
+    username_exists,
     username_exists_for_other_users
-from app.repositories.verification import \
-    delete_verification_token_by_user_id, \
+)
+from app.repositories.verification import (
+    delete_verification_token_by_user_id,
     insert_verification_token
-from app.schemas.users import \
-    UserCreate, \
-    UserResponse, \
+)
+from app.schemas.users import (
+    UserCreate,
+    UserResponse,
     UserUpdate
+)
 from app.utils.email import send_account_verification_notification
 from app.utils.security import hash_password
 from app.utils.token import generate_verification_token

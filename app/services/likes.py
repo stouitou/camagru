@@ -1,10 +1,18 @@
-import psycopg
 from fastapi import HTTPException
+import psycopg
 from app.database.connection import get_connection
-from app.repositories.likes import insert_like, get_like, delete_like
+from app.errors import (
+    PHOTO_NOT_FOUND,
+    LIKE_ALREADY_EXISTS,
+    LIKE_NOT_FOUND
+)
+from app.repositories.likes import (
+    insert_like,
+    get_like,
+    delete_like
+)
 from app.repositories.photos import get_photo
 from app.schemas.photos import PhotoResponse
-from app.errors import PHOTO_NOT_FOUND, LIKE_NOT_FOUND
 
 
 def add_like(
@@ -40,7 +48,7 @@ def add_like(
     except psycopg.errors.UniqueViolation:
         raise HTTPException(
             status_code=409,
-            detail="Photo already liked."
+            detail=LIKE_ALREADY_EXISTS
         )
 
 def remove_like(

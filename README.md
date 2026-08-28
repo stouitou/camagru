@@ -23,12 +23,11 @@ Photo-sharing web application developed as part of the 42 curriculum.
 
 ### Remaining — Backend
 
-* [ ] Verify that all server-side functions/libraries have an equivalent in the PHP standard library, as required by the subject
-* [ ] Verify login with username + password
-* [ ] Prevent unverified users from logging in
-* [ ] Finalize production email sending
+* [ ] Verify users service to simplify it
 * [ ] Add previous pictures endpoint for the editing page
-* [ ] Reject photo creation when no sticker is selected
+* [ ] Reject photo creation when no sticker is selected -> Uncomment no stickers part in pubilsh photo (and do all the tests again - with helper!)
+* [ ] Finalize production email sending
+* [ ] Verify that all server-side functions/libraries have an equivalent in the PHP standard library, as required by the subject
 * [ ] Final security and error/log review
 
 ### Remaining — Frontend

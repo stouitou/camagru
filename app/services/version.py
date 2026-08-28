@@ -6,6 +6,4 @@ def get_database_version(
     ) -> str:
 
     with get_connection() as connection:
-        version: str = get_version(connection)
-
-    return version
+        return get_version(connection)

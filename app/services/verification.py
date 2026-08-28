@@ -1,12 +1,14 @@
 from datetime import datetime
 from fastapi import HTTPException
 from app.database.connection import get_connection
-from app.errors import \
-    VERIFICATION_TOKEN_EXPIRED, \
+from app.errors import (
+    VERIFICATION_TOKEN_EXPIRED,
     VERIFICATION_TOKEN_INVALID
-from app.repositories.verification import \
-    delete_verification_token_by_token_value, \
+)
+from app.repositories.verification import (
+    delete_verification_token_by_token_value,
     get_verification_token
+)
 from app.repositories.users import update_user_verification_status
 
 
@@ -15,7 +17,7 @@ def verify_user_with_token(
     ) -> None:
 
     with get_connection() as connection:
-        token: dict[str, int | datetime] | None = get_verification_token(
+        token = get_verification_token(
             connection,
             received_token
         )
