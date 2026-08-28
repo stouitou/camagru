@@ -5,7 +5,7 @@ from datetime import datetime
 def get_login_information(
         connection: psycopg.Connection,
         user_username: str
-    ) -> dict[str, int | str | datetime] | None:
+    ) -> dict[str, int | str | bool | datetime] | None:
 
     with connection.cursor() as cursor:
         cursor.execute("""
@@ -21,7 +21,7 @@ def get_login_information(
         (
             user_username,
         ))
-        answer: tuple[int, str, str, datetime] | None = cursor.fetchone()
+        answer: tuple[int, str, str, bool, datetime] | None = cursor.fetchone()
 
     if answer is None:
         return None
