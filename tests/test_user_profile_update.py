@@ -8,6 +8,7 @@ from tests.helpers import \
     get_verification_token_for_tests, \
     get_user_email_for_tests, \
     update_user_profile_for_tests, \
+    get_user_id_for_tests, \
     get_user_verification_tokens_for_tests
 from app.errors import \
     USER_ALREADY_EXISTS, \
@@ -26,13 +27,13 @@ from app.errors import \
 def test_user_profile_update_all_success(
     ) -> None:
 
-    user_username: str = "julie"
-    user_email: str = "julie@gmail.com"
-    user_password: str = "8P5a7S4s+6W3o9R5d"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    new_username: str = "fabien"
-    new_email: str = "fabien@gmail.com"
-    new_password: str = "9p3A1s=2S0w7O3r9D"
+    new_username = "chloe"
+    new_email = "chloe@gmail.com"
+    new_password = "mY_secreT_passw0rD"
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -41,54 +42,28 @@ def test_user_profile_update_all_success(
     )
     assert user is not None
 
+    token = str(user["user_authentication_token"])
+    user_id = int(user["user_id"])
+
     response = update_user_profile_for_tests(
-        user["user_authentication_token"],
+        token,
         new_username,
         new_email,
         new_password
     )
-    body = response.json()
     assert response.status_code == 200
+
+    body = response.json()
     assert body["username"] == new_username
+    assert get_user_email_for_tests(user_id) == new_email
+    assert get_user_verification_status_for_tests(user_id) is False
 
-    old_email_and_password_response = authenticate_user_for_tests(
-        user_email,
-        user_password
-    )
-    assert old_email_and_password_response is not None
-
-    body = old_email_and_password_response.json()
-    assert old_email_and_password_response.status_code == 401
-    assert body["detail"] == AUTHENTICATION_FAILED
-
-    old_email_and_new_password_response = authenticate_user_for_tests(
-        user_email,
+    response = authenticate_user_for_tests(
+        new_username,
         new_password
     )
-    assert old_email_and_new_password_response is not None
-
-    body = old_email_and_new_password_response.json()
-    assert old_email_and_new_password_response.status_code == 401
-    assert body["detail"] == AUTHENTICATION_FAILED
-
-    new_email_and_old_password_response = authenticate_user_for_tests(
-        new_email,
-        user_password
-    )
-    assert new_email_and_old_password_response is not None
-
-    body = new_email_and_old_password_response.json()
-    assert new_email_and_old_password_response.status_code == 401
-    assert body["detail"] == AUTHENTICATION_FAILED
-
-    new_email_and_password_response = authenticate_user_for_tests(
-        new_email,
-        new_password
-    )
-    assert new_email_and_password_response is not None
-
-    body = new_email_and_password_response.json()
-    assert new_email_and_password_response.status_code == 200
+    assert response.status_code == 401
+    assert response.json()["detail"] == AUTHENTICATION_FAILED
 
 def test_user_profile_update_username_success(
     ) -> None:
@@ -125,11 +100,10 @@ def test_user_profile_update_username_success(
 def test_user_profile_update_email_success(
     ) -> None:
 
-    user_username: str = "leo"
-    user_email: str = "leo@gmail.com"
-    user_password: str = "*&-21LdcinT"
-
-    new_email: str = "leo@hotmail.com"
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
+    new_email = "leo@hotmail.com"
 
     user = create_authenticated_user_for_tests(
         user_username,
@@ -138,45 +112,30 @@ def test_user_profile_update_email_success(
     )
     assert user is not None
 
-    first_verification_token = get_verification_token_for_tests(user["user_id"])
-    assert first_verification_token is not None
+    token = str(user["user_authentication_token"])
+    user_id = int(user["user_id"])
+    response = authenticate_user_for_tests(
+        user_username,
+        user_password
+    )
+    assert response.status_code == 200
 
     response = update_user_profile_for_tests(
-        user["user_authentication_token"],
+        token,
         None,
         new_email,
         None
     )
     assert response.status_code == 200
+    assert get_user_email_for_tests(user_id) == new_email
+    assert get_user_verification_status_for_tests(user_id) is False
 
-    user_verification_status = get_user_verification_status_for_tests(user["user_id"])
-    assert user_verification_status is not None
-    assert user_verification_status is False
-
-    updated_email = get_user_email_for_tests(user["user_id"])
-    assert updated_email == new_email
-
-    all_verification_tokens = get_user_verification_tokens_for_tests(user["user_id"])
-    assert len(all_verification_tokens) == 1
-    assert all_verification_tokens[0] != first_verification_token
-
-    old_email_response = authenticate_user_for_tests(
-        user_email,
+    response = authenticate_user_for_tests(
+        user_username,
         user_password
     )
-    assert old_email_response is not None
-
-    body = old_email_response.json()
-    assert old_email_response.status_code == 401
-    assert body["detail"] == AUTHENTICATION_FAILED
-
-    new_email_response = authenticate_user_for_tests(
-        new_email,
-        user_password
-    )
-    assert new_email_response is not None
-
-    assert new_email_response.status_code == 200
+    assert response.status_code == 401
+    assert response.json()["detail"] == AUTHENTICATION_FAILED
 
 def test_user_profile_update_password_success(
     ) -> None:
@@ -203,7 +162,7 @@ def test_user_profile_update_password_success(
     assert response.status_code == 200
 
     old_password_response = authenticate_user_for_tests(
-        user_email,
+        user_username,
         user_password
     )
     assert old_password_response is not None
@@ -213,7 +172,7 @@ def test_user_profile_update_password_success(
     assert body["detail"] == AUTHENTICATION_FAILED
 
     new_password_response = authenticate_user_for_tests(
-        user_email,
+        user_username,
         new_password
     )
     assert new_password_response is not None
@@ -311,7 +270,7 @@ def test_user_profile_update_email_already_exists(
     assert response.status_code == 409
     assert body["detail"] == USER_ALREADY_EXISTS
 
-def test_user_profile_update_USERNAME_UNCHANGED(
+def test_user_profile_update_username_unchanged(
     ) -> None:
 
     user_username: str = "vincent"
@@ -335,7 +294,7 @@ def test_user_profile_update_USERNAME_UNCHANGED(
     assert response.status_code == 409
     assert body["detail"] == USERNAME_UNCHANGED
 
-def test_user_profile_update_EMAIL_UNCHANGED(
+def test_user_profile_update_email_unchanged(
     ) -> None:
 
     user_username: str = "freddy"

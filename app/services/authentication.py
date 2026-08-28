@@ -1,10 +1,16 @@
 from fastapi import HTTPException
-from app.errors import AUTHENTICATION_FAILED
 from app.database.connection import get_connection
+from app.errors import AUTHENTICATION_FAILED
 from app.repositories.authentication import get_login_information
-from app.utils.security import verify_password, create_access_token
-from app.schemas.authentication import UserLogin, UserAuthentication
+from app.schemas.authentication import (
+    UserLogin,
+    UserAuthentication
+)
 from app.schemas.users import UserResponse
+from app.utils.security import (
+    verify_password,
+    create_access_token
+)
 
 
 def authenticate_user(
@@ -12,7 +18,10 @@ def authenticate_user(
     ) -> UserAuthentication:
 
     with get_connection() as connection:
-        login_information = get_login_information(connection, user.email)
+        login_information = get_login_information(
+            connection,
+            user.username
+        )
 
     if login_information is None:
         raise HTTPException(
@@ -20,7 +29,16 @@ def authenticate_user(
             detail=AUTHENTICATION_FAILED
         )
 
-    if not verify_password(user.password, str(login_information["password_hash"])):
+    if not login_information["is_verified"]:
+        raise HTTPException(
+            status_code=401,
+            detail=AUTHENTICATION_FAILED
+        )
+
+    if not verify_password(
+        user.password,
+        login_information["password_hash"]
+    ):
         raise HTTPException(
             status_code=401,
             detail=AUTHENTICATION_FAILED

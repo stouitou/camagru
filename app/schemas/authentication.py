@@ -3,7 +3,7 @@ from app.schemas.users import UserResponse
 
 
 class   UserLogin(BaseModel):
-    email: str
+    username: str
     password: str
 
 class   UserAuthentication(BaseModel):

@@ -4,7 +4,7 @@ from datetime import datetime
 
 def get_login_information(
         connection: psycopg.Connection,
-        user_email: str
+        user_username: str
     ) -> dict[str, int | str | datetime] | None:
 
     with connection.cursor() as cursor:
@@ -13,12 +13,13 @@ def get_login_information(
                 id,
                 username,
                 password_hash,
+                is_verified,
                 created_at
             FROM users
-            WHERE email = %s
+            WHERE username = %s
         ;""",
         (
-            user_email,
+            user_username,
         ))
         answer: tuple[int, str, str, datetime] | None = cursor.fetchone()
 
@@ -29,5 +30,6 @@ def get_login_information(
         "id": answer[0],
         "username": answer[1],
         "password_hash": answer[2],
-        "created_at": answer[3]
+        "is_verified": answer[3],
+        "created_at": answer[4]
     }

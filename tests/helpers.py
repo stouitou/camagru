@@ -48,48 +48,6 @@ def get_user_id_for_tests(
 
     return user_id[0]
 
-def authenticate_user_for_tests(
-        email: str,
-        password: str
-    ) -> Response:
-
-    response = client.post(
-        url="/auth/login",
-        json={
-            "email": email,
-            "password": password
-        }
-    )
-
-    return response
-
-def create_authenticated_user_for_tests(
-        username: str,
-        email: str,
-        password: str
-    ) -> dict[str, int | str] | None:
-
-    submit_user_for_tests(
-        username,
-        email,
-        password
-    )
-
-    user_id = get_user_id_for_tests(username)
-    if user_id is None:
-        return None
-
-    authenticated_user = authenticate_user_for_tests(
-        email,
-        password
-    )
-    user_authentication_token = authenticated_user.json()["token"]
-
-    return {
-        "user_id": user_id,
-        "user_authentication_token": user_authentication_token
-    }
-
 def get_verification_token_for_tests(
         user_id: int
     ) -> str | None:
@@ -121,8 +79,54 @@ def verify_user_for_tests(
 
     client.get(
         url="/auth/verify",
-        params=f"token={user_verification_token}"
+        params={
+            "token": user_verification_token
+        }
     )
+
+def authenticate_user_for_tests(
+        username: str,
+        password: str
+    ) -> Response:
+
+    response = client.post(
+        url="/auth/login",
+        json={
+            "username": username,
+            "password": password
+        }
+    )
+
+    return response
+
+def create_authenticated_user_for_tests(
+        username: str,
+        email: str,
+        password: str
+    ) -> dict[str, int | str] | None:
+
+    submit_user_for_tests(
+        username,
+        email,
+        password
+    )
+
+    user_id = get_user_id_for_tests(username)
+    if user_id is None:
+        return None
+
+    verify_user_for_tests(user_id)
+
+    authenticated_user = authenticate_user_for_tests(
+        username,
+        password
+    )
+    user_authentication_token = authenticated_user.json()["token"]
+
+    return {
+        "user_id": user_id,
+        "user_authentication_token": user_authentication_token
+    }
 
 def get_user_verification_status_for_tests(
         user_id: int

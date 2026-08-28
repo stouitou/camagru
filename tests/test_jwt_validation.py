@@ -1,34 +1,33 @@
 from app.errors import CREDENTIALS_INVALID, AUTHENTICATION_REQUIRED
-from tests.helpers import client, submit_user_for_tests
+from tests.helpers import (
+    client,
+    create_authenticated_user_for_tests
+)
 
 
 def test_jwt_validation_success(
-    ) -> None:
+) -> None:
 
-    user_username: str = "alice"
-    user_email: str = "alice@gmail.com"
-    user_password: str = "aLice321="
+    user_username: str = "sarah"
+    user_email: str = "sarah@gmail.com"
+    user_password: str = "My-Secret-P4ssword"
 
-    submit_user_for_tests(user_username, user_email, user_password)
-
-    response_login = client.post(
-        url="/auth/login",
-        json={
-            "email": user_email,
-            "password": user_password
-        }
+    user = create_authenticated_user_for_tests(
+        user_username,
+        user_email,
+        user_password
     )
-    token = response_login.json()["token"]
+    assert user is not None
 
     response = client.get(
         url="/users/me",
         headers={
-            "Authorization": f"Bearer {token}"
+            "Authorization": f"Bearer {user['user_authentication_token']}"
         }
     )
-    body = response.json()
-
     assert response.status_code == 200
+
+    body = response.json()
     assert body["username"] == user_username
 
 def test_jwt_validation_invalid_token(

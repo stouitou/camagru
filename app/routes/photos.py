@@ -41,12 +41,10 @@ def like_a_photo(
         photo_id: int
     ) -> PhotoResponse:
 
-    liked_photo = add_like(
+    return add_like(
         current_user.id,
         photo_id
     )
-
-    return liked_photo
 
 @router.delete("/{photo_id}/like")
 def cancel_like_of_a_photo(
@@ -73,13 +71,11 @@ def comment_a_photo(
         comment: CommentCreate
     ) -> PhotoResponse:
 
-    commented_photo = add_comment(
+    return add_comment(
         current_user.id,
         photo_id,
         comment.content
     )
-
-    return commented_photo
 
 @router.get("")
 def display_photos(
@@ -97,20 +93,17 @@ def submit_photo(
 
     edited_stickers: list[EditedSticker] = parse_edited_stickers(stickers)
 
-    new_photo = publish_photo(
+    return publish_photo(
         current_user.id,
         photo.file,
         edited_stickers
     )
-
-    return new_photo
 
 @router.delete("/{photo_id}")
 def delete_photo(
         current_user: Annotated[UserResponse, Depends(get_current_user)],
         photo_id: int
     ) -> None:
-
 
     remove_photo(
         photo_id,
